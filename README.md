@@ -6,6 +6,12 @@ The site lets a reviewer compare an ordered payment list with a Safe transaction
 
 **Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The desktop downloads have a separate release schedule and are unsigned evaluation builds.
 
+## Saved reports
+
+The browser adds a `userHashCheck` field to downloaded JSON. Its status is `not_entered`, `invalid`, `mismatch` or `match` for the proposed transaction. This is a manual comparison with the text the user entered. The report omits that input. The browser cannot authenticate its source. The engine’s own `hashConfirmed` field describes the hash supplied in the file. A match in either check leaves every finding in force. The report has no signature and cannot serve as approval.
+
+If a file cannot be read, the previous text stays in place and the old report disappears. Edit or replace that field, or explicitly keep its previous contents before reviewing again.
+
 ## Local development
 
 Use Node.js 24, npm, Git and rustup. From the repository root, run

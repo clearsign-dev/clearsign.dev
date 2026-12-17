@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright-core";
 
 const base = process.argv[2] || "http://127.0.0.1:3187/clearsign.dev/";
@@ -26,7 +27,8 @@ try {
       replaced = true;
       await route.fulfill({response,body:stale});
     });
-    await page.goto(base, {waitUntil:"networkidle"});
+    await page.goto(base, {waitUntil:"networkidle",timeout:30000});
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
     await page.getByRole("button",{name:"Original batch",exact:true}).click();
     await page.getByText("could not load or be verified",{exact:false}).waitFor();
     assert.ok(replaced);
@@ -37,16 +39,19 @@ try {
     await context.close();
     console.log("Mismatched reviewer refused, correct reviewer accepted on retry");
   }
-  for (const width of [1440,390,768,320]) {
-    const context = await browser.newContext({viewport:{width,height:width===1440?930:844}});
+  for (const width of [1440,390,768,320,280]) {
+    const context = await browser.newContext({viewport:{width,height:width===1440?930:width===320?480:width===280?580:844}});
     const page = await context.newPage();
-    page.setDefaultTimeout(9000);
+    page.setDefaultTimeout(12000);
+    // A blocked font must not make the hash verdict or recovery controls disappear.
+    if (width===280) await page.route("**/*.woff2*",route=>route.abort());
     const errors = [];
     const requests = [];
     page.on("pageerror", e=>errors.push(String(e)));
     page.on("response",r=>{if(!r.ok() && r.status()!==304) errors.push(r.url()+" "+r.status())});
     page.on("request",r=>requests.push([r.url(),r.method()]));
-    await page.goto(base, {waitUntil:"networkidle"});
+    await page.goto(base, {waitUntil:"networkidle",timeout:30000});
+    await page.evaluate(()=>document.fonts.ready.then(()=>true));
     const overflow = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "Overflow at "+width);
     await overflow();
     assert.ok(await page.locator(".optic img").evaluate(img=>img.naturalWidth>240 && img.complete));
@@ -70,12 +75,36 @@ try {
     const count=requests.length;
     await context.setOffline(true);
     const hash=page.locator(".verification input");
-    await hash.fill("0x123");
+    const save = async status=>{
+      const result = page.waitForEvent("download");
+      await click("Save report as JSON ↓");
+      const file=await result;
+      assert.equal(file.suggestedFilename(),"clearsign-review.json");
+      const data=JSON.parse(await readFile(await file.path(),"utf8"));
+      assert.equal(data.userHashCheck.status,status);
+      assert.equal(data.userHashCheck.target,"candidate.hash");
+      assert.equal(data.userHashCheck.message,await page.locator("#hash-status").innerText());
+      assert.equal(data.candidate.hash,await page.locator(".digest code").first().innerText());
+      assert.equal(data.candidate.severity,"blind");
+      return data;
+    };
+    const shown = async selector=>page.waitForFunction(sel=>{
+      const r=document.querySelector(sel)?.getBoundingClientRect();
+      return r && r.top>=-1 && r.bottom<=innerHeight+1;
+    },selector);
+    await hash.fill("invalid hash text 123");
+    const invalid=await save("invalid");
+    assert.ok(!JSON.stringify(invalid).includes("invalid hash text 123"));
     await has("Enter the entire");
     await hash.fill("0x"+"0".repeat(64));
     await has("Hash mismatch");
+    await shown("#hash-status");
+    const mismatch=await save("mismatch");
     await hash.fill(await page.locator(".digest code").first().innerText());
     await has("Hashes match.");
+    const matched=await save("match");
+    assert.deepEqual(mismatch.candidate,matched.candidate);
+    assert.notDeepEqual(mismatch.userHashCheck,matched.userHashCheck);
     for (const field of ["Amount","Token","Recipient"]) {
       await click(field);
       const values = await page.locator(".values code").allTextContents();
@@ -93,14 +122,44 @@ try {
     await has("No differences in the compared fields");
     await has("0xa2fd32d2dc43d5d94e48be271926631f70b7065cd778c6a5fe91af47684b9beb");
     assert.equal(await hash.inputValue(),"");
-    const download=page.waitForEvent("download");
-    await click("Save report as JSON ↓");
-    assert.equal((await download).suggestedFilename(),"clearsign-review.json");
+    const original=await save("not_entered");
+    assert.equal(original.candidate.hashConfirmed,true);
     const list=await page.locator("#left").inputValue();
+    const proposal=await page.locator("#right").inputValue();
+    const upload=(side,buffer)=>page.getByLabel(side,{exact:true}).setInputFiles({name:"test.json",mimeType:"application/json",buffer});
+    const compare=page.getByRole("button",{name:"Compare files →",exact:true});
+    const focusedError=async()=>{
+      await page.waitForFunction(()=>document.activeElement?.getAttribute("role")==="alert");
+      await shown(".error");
+      assert.equal(await page.locator(".report").count(),0);
+    };
+    await upload("Open Payment list",Buffer.alloc(32769,32));
+    await has("List exceeds 32 KiB.");
+    await focusedError();
+    assert.equal(await page.locator("#left").inputValue(),list);
+    assert.ok(await compare.isDisabled());
+    await upload("Open Proposed transaction",Buffer.from([0xff]));
+    await has("Proposed transaction was not replaced");
+    await focusedError();
+    assert.equal(await page.locator("#right").inputValue(),proposal);
+    await click("Keep current list");
+    assert.ok(await compare.isDisabled());
+    await click("Keep current proposal");
+    assert.ok(await compare.isEnabled());
+    await upload("Open Payment list",Buffer.from("  "));
+    await has("The file is empty.");
+    await focusedError();
+    assert.ok(await compare.isDisabled());
+    await upload("Open Payment list",Buffer.from(list));
+    await compare.click();
+    await has("No differences in the compared fields");
     await page.locator("#left").fill(list.replace('"chainId": 1','"chainId": 1,"chainId":1'));
     assert.equal(await page.locator(".report").count(),0);
     await click("Compare files →");
     await has("Review stopped.");
+    await focusedError();
+    await page.getByRole("button",{name:"Edit list ↑"}).press("Enter");
+    await page.waitForFunction(()=>document.activeElement?.id==="left");
     await page.locator(".field input").first().setInputFiles({name:"plan.json",mimeType:"application/json",buffer:Buffer.from(list)});
     await click("Compare files →");
     await has("No differences in the compared fields");
