@@ -60,9 +60,6 @@ function Navigation() {
   }}>
     <div className="wrap bar">
       <Logo/>
-      <button className="menu-toggle" ref={trigger} type="button" aria-controls="main-nav"
-        aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu}
-        onClick={() => setMenu(!menu)}><span/><span/></button>
       <nav aria-label="Main" id="main-nav" data-open={menu}>
         <a href="#method">How it works</a>
         <a href="#evidence">Benchmarks</a>
@@ -70,6 +67,9 @@ function Navigation() {
         <GitHub/>
       </nav>
       <div className="tools"><GitHub/><a className="button compact" href="#review">Open reviewer <Arrow/></a></div>
+      <button className="menu-toggle" ref={trigger} type="button" aria-controls="main-nav"
+        aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu}
+        onClick={() => setMenu(!menu)}><span/><span/></button>
     </div>
   </header>;
 }
@@ -78,7 +78,7 @@ function Example({load}:{load:LoadExample}) {
   const [selected, setSelected] = useState<Scenario>("recipient");
   const active = scenarios[selected];
   function value(text: string) {
-    return <code>{text.slice(0,-1)}<mark>{text.slice(-1)}</mark></code>;
+    return <code>{text.slice(0,-4)}<span className="address-tail">{text.slice(-4,-1)}<mark>{text.slice(-1)}</mark></span></code>;
   }
   return <section id="method" className="sheet" aria-labelledby="method-title">
     <div className="wrap exhibit">

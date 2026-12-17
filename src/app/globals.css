@@ -98,7 +98,7 @@ nav a:is(:hover,:focus-visible)::after {transform:scaleX(1)}
 .annotation {position:relative;min-width:0;border-block:1px solid #9daab1}
 .paper-header {justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line);color:#455768}
 .values {padding:25px 0 0;display:grid;gap:16px}
-.values span {font-size:15px;display:block;color:var(--soft);margin-bottom:6px}
+.values>div>span {font-size:15px;display:block;color:var(--soft);margin-bottom:6px}
 .values code {color:#12222d;font-size:clamp(14px,1.34vw,21px);letter-spacing:-.035em}
 .values mark {background:#ffd8bb;color:#702508;padding:0 .075em;border-bottom:2px solid #bf4f08}
 .explain {display:grid;grid-template-columns:33px 1fr;gap:11px;margin:19px 0 12px;min-height:63px}
@@ -164,7 +164,7 @@ footer .logo {margin-right:auto;color:white}
 @media(max-width:910px) {
   .bar {height:72px;gap:16px}
   .tools {margin-left:auto}
-  .menu-toggle {display:grid;align-content:center;gap:6px;width:42px;height:44px;order:3;justify-content:center}
+  .menu-toggle {display:grid;align-content:center;gap:6px;width:42px;height:44px;justify-content:center}
   .menu-toggle span {width:23px;height:1.5px;background:currentColor;transition:transform .2s var(--ease)}
   .menu-toggle[aria-expanded=true] span:first-child {transform:translateY(3.75px) rotate(45deg)}
   .menu-toggle[aria-expanded=true] span:last-child {transform:translateY(-3.75px) rotate(-45deg)}

@@ -10,7 +10,7 @@ const browser = engine === "webkit" ? await webkit.launch() :
       ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   });
 const sizes = [
-  [280,653],[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],
+  [280,653],[320,568],[360,800],[375,667],[380,720],[390,844],[412,915],[430,932],[450,800],
   [568,320],[640,360],[710,820],[711,820],[768,1024],[844,390],
   [910,768],[911,720],[1024,768],[1080,780],[1160,760],[1280,720],
   [1440,900],[1536,864],[1839,1040],[1840,1040],[1920,1080],[2560,1440],[3840,2160],
@@ -33,18 +33,55 @@ try {
   page.on("request",r=>urls.push(r.url()));
   await page.goto(base,{waitUntil:"networkidle"});
   assert.equal(await page.locator("video").getAttribute("src"),null);
-  await page.getByRole("button",{name:"Open menu"}).press("Enter");
+  // On macOS WebKit, Option+Tab includes links and buttons even when
+  // the host's ordinary Tab key is restricted to text fields.
+  const nextControl = engine==="webkit" && process.platform==="darwin" ? "Alt+Tab" : "Tab";
+  const button = name=>page.getByRole("button",{name,exact:true});
+  const checkFocus = async (target,label)=>{
+    assert.ok(await target.evaluate(el=>el===document.activeElement),"Expected focus on "+label);
+  };
+  await page.locator(".bar .logo").focus();
+  await page.keyboard.press(nextControl);
+  await checkFocus(page.locator(".tools .button"),"Open reviewer");
+  await page.keyboard.press(nextControl);
+  await checkFocus(button("Open menu"),"Open menu");
+  await button("Open menu").press("Enter");
   assert.ok(await page.getByRole("link",{name:"How it works"}).isVisible());
   await page.waitForFunction(()=>document.activeElement?.textContent==="How it works");
   await page.keyboard.press("Escape");
   assert.ok(await page.getByRole("button",{name:"Open menu"}).evaluate(e=>e===document.activeElement));
-  await page.getByRole("button",{name:"Token", exact:true}).press("Space");
+  // Exercise the prompt with the keyboard without implicitly focusing its buttons.
+  await page.locator("#left").fill("{}");
+  await page.locator("#right").fill("{}");
+  for (const [name,key] of [["Original batch","Enter"],["Single record","Escape"]]) {
+    await button(name).press("Enter");
+    await button("Keep my inputs").waitFor();
+    await checkFocus(button("Keep my inputs"),"Keep my inputs");
+    await page.keyboard.press(key);
+    await checkFocus(button(name),name+" after cancellation");
+    if (await page.locator(".replace").count()) fail("Prompt still open after "+key);
+    assert.equal(await page.locator("#left").inputValue(),"{}");
+  }
+  await button("Single record").press("Enter");
+  await button("Keep my inputs").waitFor();
+  await page.keyboard.press(nextControl);
+  await checkFocus(button("Switch and clear"),"Switch and clear");
+  await page.keyboard.press("Enter");
+  await checkFocus(button("Single record"),"selected mode after switch");
+  assert.equal(await button("Single record").getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator("#right").inputValue(),"");
+
+  await button("Token").press("Space");
   await page.getByRole("button",{name:"Run this comparison"}).press("Enter");
   await page.getByText("Payment 1 · token",{exact:true}).waitFor();
   await page.locator(".trace").press("Enter");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"payment-1");
   await page.locator(".payment-row a").first().press("Enter");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"differences");
+  if (!await page.locator("#differences").evaluate(el=>{
+    const style=getComputedStyle(el);
+    return el.matches(":focus-visible") && style.outlineStyle!=="none" && parseFloat(style.outlineWidth)>0;
+  })) fail("No visible keyboard focus on the summary");
 
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
@@ -58,7 +95,7 @@ try {
       const rect=s=>document.querySelector(s).getBoundingClientRect();
       if (document.documentElement.scrollWidth > innerWidth+1) checks.push("document overflow");
       // Header and call to action text must remain fully visible at every breakpoint.
-      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,.closing .button,footer a")) {
+      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.values code,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,.closing .button,footer a")) {
         const r=e.getBoundingClientRect();
         if (!r.width) continue;
         // A rotated arrow can paint outside the anchor's content box. Check
@@ -69,11 +106,30 @@ try {
           checks.push("clipped "+e.tagName+"." + e.className+" "+e.innerText.slice(0,20));
         }
       }
+      // Compare actual line boxes, including when wrapping is necessary.
+      const addresses=document.querySelectorAll(".values code,.delta code");
+      if (addresses.length!==4) checks.push("missing address pair");
+      for (const code of addresses) {
+        const mark=code.querySelector("mark");
+        const text=code.textContent;
+        if (!/^0x[0-9a-f]{40}$/i.test(text) || !mark || !text.endsWith(mark.textContent)) {
+          checks.push("missing marked address");
+          continue;
+        }
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        range.setEndBefore(mark);
+        const last=Array.from(range.getClientRects()).at(-1);
+        if (!last || last.bottom<=mark.getBoundingClientRect().top) checks.push("isolated address digit");
+      }
       const heading=rect("h1");
       const lineHeight=Number.parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight);
       if(heading.height/lineHeight > 3.1) checks.push("headline reflow");
       const logo=rect("header .logo");
-      if (logo.right > rect(".tools").left+1) checks.push("navigation overlap");
+      const tools=rect(".tools"), menu=rect(".menu-toggle");
+      if (logo.right > tools.left+1 || (menu.width && tools.right>menu.left+1)) {
+        checks.push("navigation overlap or wrong order");
+      }
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches || document.getAnimations().length) checks.push("unexpected motion");
       if (rect(".actions").bottom > rect(".stage-base").top) checks.push("overlapping controls");
       return checks;

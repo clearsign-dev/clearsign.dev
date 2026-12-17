@@ -33,7 +33,7 @@ small {font-size:14px}
 .report h3 {font-size:27px}
 .delta {padding:18px;margin:15px 0;background:#15171b;border:1px solid #39342f;border-radius:8px}
 .row {display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;margin-top:12px}
-.row span,.digest,.flags code {color:var(--soft)}
+.row>span,.digest,.flags code {color:var(--soft)}
 mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
 .report {scroll-margin-top:20px}
 .verification {scroll-margin-block:16px}
@@ -42,6 +42,7 @@ mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
 .error {scroll-margin-block:16px}
 .error .text {min-height:44px;color:var(--blue);margin:0 20px 0 0}
 .error:focus {outline-offset:6px}
+.address-tail {white-space:nowrap}
 code {font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#ebf6ff}
 .record,.verification {display:block;margin:26px 0}
 .flags {margin-bottom:14px}
@@ -58,7 +59,6 @@ details h4 {margin-top:20px}
 .payment-row:focus,.payment-row:focus-within {background:#0b222c;border-color:var(--blue);outline:none}
 .payment-row .text {margin:10px 0 0}
 .report details summary {min-height:27px}
-#differences:focus {outline:none}
 @media(max-width:730px) {
   .work {margin-top:22px}
   .tabline {display:block;position:relative}

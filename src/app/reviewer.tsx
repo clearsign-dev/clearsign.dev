@@ -35,8 +35,10 @@ function Difference({value,other}:{value:string;other:string}) {
   const comparable = (address.test(value) && address.test(other))
     || (integer.test(value) && integer.test(other) && value.length === other.length);
   if (!comparable) return <code>{value}</code>;
-  return <code>{Array.from(value,(digit,i)=>digit.toLowerCase()===other[i].toLowerCase() ?
-    digit : <mark key={i}>{digit}</mark>)}</code>;
+  const digits = Array.from(value,(digit,i)=>digit.toLowerCase()===other[i].toLowerCase() ?
+    digit : <mark key={i}>{digit}</mark>);
+  if (!address.test(value)) return <code>{digits}</code>;
+  return <code>{digits.slice(0,-4)}<span className="address-tail">{digits.slice(-4)}</span></code>;
 }
 
 // Only accept a visible row number in the engine's fixed payment field labels.
@@ -132,8 +134,12 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
   const [note,setNote] = useState("");
   const [confirm,setConfirm] = useState<{sample: Scenario|"original"|"incident"|"pair"} | {mode: Mode}>();
   const choice = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (confirm) choice.current?.focus();
+  const opener = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (!confirm) return;
+    const active = document.activeElement;
+    opener.current = active instanceof HTMLElement ? active : null;
+    choice.current?.focus();
   }, [confirm]);
   const [report,setReport] = useState<{value:Report; id:number}>();
   const [busy,setBusy] = useState(false);
@@ -186,6 +192,11 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
   }
   function hasCustomInputs() {
     return !note && (data.left || data.right || pending.left || pending.right);
+  }
+  function closePrompt(mode?: Mode) {
+    if (mode) replace({...empty,mode});
+    else setConfirm(undefined);
+    opener.current?.focus();
   }
   function changeMode(mode: Mode) {
     if (mode === data.mode) return;
@@ -264,10 +275,11 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
         <button onClick={()=>example("pair")}>Two versions</button>
         <button onClick={()=>example("incident")}>Bybit incident</button>
       </div>
-      {confirm && <div className="replace" role="group" aria-label="Replace current inputs">
+      {confirm && <div className="replace" role="group" aria-label="Replace current inputs"
+        onKeyDown={event=>{if (event.key==="Escape") closePrompt();}}>
         <span>{"mode" in confirm ? "Clear your inputs and switch to “"+modes[confirm.mode]+"”?" : "Replace your current inputs with this public example?"}</span>
-        <button type="button" ref={choice} onClick={()=>setConfirm(undefined)}>Keep my inputs</button>
-        {"mode" in confirm ? <button type="button" onClick={()=>replace({...empty,mode:confirm.mode})}>Switch and clear</button> :
+        <button type="button" ref={choice} onClick={()=>closePrompt()}>Keep my inputs</button>
+        {"mode" in confirm ? <button type="button" onClick={()=>closePrompt(confirm.mode)}>Switch and clear</button> :
           <button type="button" onClick={()=>example(confirm.sample,true)}>Replace inputs</button>}
       </div>}
       {note && <p className="caption">{note}</p>}
