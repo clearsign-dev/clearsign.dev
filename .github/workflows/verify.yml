@@ -32,6 +32,7 @@ jobs:
         run: |
           node scripts/engine.mjs
           node --test scripts/wasm-build.test.mjs
+          (cd public && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)
       - name: Build
         env:
           BASE_PATH: /clearsign.dev
@@ -45,7 +46,7 @@ jobs:
           test -f out/404.html
           cmp public/reviewer.wasm out/reviewer.wasm
           cmp public/reviewer-sha256.txt out/reviewer-sha256.txt
-          (cd out && sha256sum --check reviewer-sha256.txt)
+          (cd out && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)
           echo "static export: $(find out -type f | wc -l | tr -d ' ') files"
       - name: Test the static reviewer in Chrome
         run: |

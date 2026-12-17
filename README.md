@@ -22,6 +22,8 @@ The engine script fetches [the pinned source](https://github.com/clearsign-dev/c
 
 The build [remaps compiler paths](https://doc.rust-lang.org/rustc/remap-source-paths.html), removes symbols, rejects local path remnants and checks the memory and five functions used by the app. The module cannot request host imports. Each build writes a SHA-256 digest to `public/reviewer-sha256.txt`. Run `node --test scripts/wasm-build.test.mjs` after building it. After export, run `(cd out && shasum -a 256 -c reviewer-sha256.txt)`.
 
+Both GitHub workflows check the module before and after export against the [recorded Ubuntu 24.04 x86-64 checksum](scripts/reviewer-ubuntu-24.04.sha256). This covers the pinned Rust reviewer on that compiler host. To change the pin, review the engine source and rebuild twice on clean hosts with the same toolchain and architecture. Investigate any difference. Include the revised checksum with the reviewed change. CI never updates the pin.
+
 The browser checks the downloaded module against the digest baked into the page before compiling it. This requires HTTPS or a trusted local origin such as `http://127.0.0.1`. A mixed release or stale cache stops review. If this happens, keep the source files, reload and try again. The [deployed checksum](https://clearsign-dev.github.io/clearsign.dev/reviewer-sha256.txt) describes the hosted bytes. Anyone able to replace the page can also replace its embedded digest. Compare against an independently trusted checkout or build record when assurance matters. Compiler hosts can produce different bytes from the same source.
 
 ## Test the static export

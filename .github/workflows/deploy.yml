@@ -53,6 +53,7 @@ jobs:
         run: |
           node scripts/engine.mjs
           node --test scripts/wasm-build.test.mjs
+          (cd public && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)
       - name: Build
         # Pages reports where the site will live. At <org>.github.io/<repo>/ that
         # is a subpath, and without it every asset on the page 404s. On a custom
@@ -71,7 +72,7 @@ jobs:
           test -f out/404.html
           cmp public/reviewer.wasm out/reviewer.wasm
           cmp public/reviewer-sha256.txt out/reviewer-sha256.txt
-          (cd out && sha256sum --check reviewer-sha256.txt)
+          (cd out && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)
           # Pages would otherwise treat _next/ as Jekyll source and drop it.
           touch out/.nojekyll
           echo "publishing $(find out -type f | wc -l | tr -d ' ') files"
