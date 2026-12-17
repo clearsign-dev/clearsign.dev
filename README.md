@@ -32,6 +32,10 @@ Both GitHub workflows check the module before and after export against the [reco
 
 The browser checks the downloaded module against the digest baked into the page before compiling it. This requires HTTPS or a trusted local origin such as `http://127.0.0.1`. A mixed release or stale cache stops review. If this happens, keep the source files, reload and try again. The [deployed checksum](https://clearsign-dev.github.io/clearsign.dev/reviewer-sha256.txt) describes the hosted bytes. Anyone able to replace the page can also replace its embedded digest. Compare against an independently trusted checkout or build record when assurance matters. Compiler hosts can produce different bytes from the same source.
 
+## Page addresses
+
+The Pages deployment supplies `SITE_URL` including the project path. This sets the canonical address and social preview for each page. On a custom domain set it to the final HTTPS site root. Pass the same value to the build and browser check. `BASE_PATH` controls local routes and asset paths.
+
 ## Test the static export
 
 ```sh

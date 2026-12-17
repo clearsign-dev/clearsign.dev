@@ -10,6 +10,22 @@ const browser = engine === "webkit" ? await webkit.launch() :
     ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
 });
 try {
+  // Check the exported HTML without hydration or a request to the card image.
+  {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    const site = (process.env.SITE_URL || "https://clearsign-dev.github.io/clearsign.dev").replace(/\/+$/, "") + "/";
+    for (const route of ["", "privacy/"]) {
+      await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
+      const expected = new URL(route,site).href;
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), expected);
+      assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), expected);
+      assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), await page.title());
+      assert.equal(await page.locator('meta[name="referrer"]').getAttribute("content"), "no-referrer");
+      assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), site + "images/share.png");
+    }
+    await context.close();
+  }
   // A valid engine with one extra empty custom section must also be refused.
   // Exercise the retry on the same tab to catch a cached rejected promise.
   {
