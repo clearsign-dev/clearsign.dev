@@ -52,4 +52,6 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:3187/clearsign.dev/
-          CHROME_PATH="$(command -v google-chrome)" node scripts/browser-check.mjs
+          export CHROME_PATH="$(command -v google-chrome)"
+          node scripts/browser-check.mjs
+          node scripts/layout-check.mjs

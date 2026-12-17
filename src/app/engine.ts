@@ -56,6 +56,7 @@ export async function review({mode,left,right,chain,version}:Input):Promise<Repo
   const engine = new WebAssembly.Instance(compiled).exports as unknown as Engine;
   const buffers: [number,number][] = [];
   function input(text:string, plan=false):[number,number] {
+    if (/[\uD800-\uDFFF]/u.test(text)) throw Error("Use valid Unicode text.");
     const bytes = new TextEncoder().encode(text);
     if (bytes.length > limit(plan)) throw Error(plan ? "The list exceeds 32 KiB." : "The transaction exceeds 1 MiB.");
     const ptr = engine.cs_alloc(bytes.length);

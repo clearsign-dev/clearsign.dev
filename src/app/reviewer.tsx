@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { limit, review, type Input, type Mode, type Report, type Review } from "./engine";
+import { proposal, scenarios, type Scenario } from "./examples";
 import safe from "./fixtures/safe.json";
 import plan from "./fixtures/plan.json";
 import bybit from "./fixtures/bybit.json";
@@ -9,11 +10,7 @@ import bybit from "./fixtures/bybit.json";
 const format = (v: unknown) => JSON.stringify(v,null,2);
 const empty: Input = { mode: "list", chain: "1", version: "0", left: "", right: "" };
 const modes = {list:"Payment list",pair:"Two Safe records",single:"Single record"};
-const demo = {
-  ...safe,
-  safeTxHash: undefined,
-  data: safe.data.replace("75d91395cd36f24f990bbde69993cb20b96ecfa6","75d91395cd36f24f990bbde69993cb20b96ecfa7"),
-};
+
 
 function RecordDetails({data,label}:{data:Review;label:string}) {
   return <div className="record">
@@ -33,9 +30,28 @@ function RecordDetails({data,label}:{data:Review;label:string}) {
 
 function Difference({value,other}:{value:string;other:string}) {
   const address = /^0x[0-9a-fA-F]{40}$/;
-  if (!address.test(value) || !address.test(other)) return <code>{value}</code>;
+  const integer = /^[0-9]+$/;
+  const comparable = (address.test(value) && address.test(other))
+    || (integer.test(value) && integer.test(other) && value.length === other.length);
+  if (!comparable) return <code>{value}</code>;
   return <code>{Array.from(value,(digit,i)=>digit.toLowerCase()===other[i].toLowerCase() ?
     digit : <mark key={i}>{digit}</mark>)}</code>;
+}
+
+// Only accept a visible row number in the engine's fixed payment field labels.
+// Never build a selector, URL or HTML from user-supplied strings.
+function PaymentLink({field,count}:{field:string;count:number}) {
+  const match = /^Payment ([1-9][0-9]?) · (token|recipient|amount)$/.exec(field);
+  if (!match || Number(match[1]) > count) return null;
+  const target = "payment-" + match[1];
+  return <button className="trace" type="button" aria-controls={target} onClick={() => {
+    const rows = document.getElementById("payment-rows");
+    const row = document.getElementById(target);
+    if (!(rows instanceof HTMLDetailsElement) || !row) return;
+    rows.open = true;
+    row.focus({preventScroll:true});
+    row.scrollIntoView({block:"center"});
+  }}>Show proposed payment {match[1]} ↓</button>;
 }
 
 function Results({report}:{report:Report}) {
@@ -58,18 +74,23 @@ function Results({report}:{report:Report}) {
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   };
   return <article className="report" ref={start} tabIndex={-1} aria-label="Review results">
-    <h3 className={qty ? "caution" : ""}>{summary}</h3>
+    <h3 id="differences" tabIndex={-1} className={qty ? "caution" : ""}>{summary}</h3>
     {payments && <p>Chain {String(report.chainId)} · {payments.length} transfer{payments.length===1?"":"s"} · Raw units</p>}
     <p className="caution">Evaluation only. { [reference,candidate].some(r=>r && ["critical","blind"].includes(r.severity)) ?
       "Stop. A critical or blind finding remains. Do not sign." : "A comparison cannot establish approval or contract behaviour."}</p>
     {changes?.map((change,i)=><div key={i} className="delta">
       <b>{change.field}</b>
+      {payments && <PaymentLink field={change.field} count={payments.length}/>}
       <div className="row"><span>Expected</span><Difference value={change.before} other={change.after}/></div>
       <div className="row"><span>Proposed</span><Difference value={change.after} other={change.before}/></div>
     </div>)}
-    {payments && <details><summary>All proposed payments ({payments.length})</summary>{payments.map((row,i)=><div key={i}>
+    {payments && <details id="payment-rows"><summary>All proposed payments ({payments.length})</summary>{payments.map((row,i)=><div className="payment-row" tabIndex={-1} id={"payment-"+(i+1)} key={i}>
       <h4>Payment {i+1}</h4>{Object.entries(row).map(([label,value])=><div className="row" key={label}>
-        <span>{label}</span><code>{value}</code></div>)}</div>)}</details>}
+        <span>{label}</span><code>{value}</code></div>)}
+      <a href="#differences" className="text" onClick={event => {
+        event.preventDefault();
+        document.getElementById("differences")?.focus();
+      }}>Back to summary ↑</a></div>)}</details>}
     <RecordDetails data={candidate} label="Proposed transaction"/>
     <label className="verification">Compare with a hash from an independent display
       <input type="text" spellCheck={false} value={hash} autoComplete="off" placeholder="0x followed by 64 hex digits" onChange={e=>setHash(e.target.value)}/>
@@ -82,9 +103,14 @@ function Results({report}:{report:Report}) {
   </article>;
 }
 
-export default function Reviewer({demo:trigger}:{demo:Ref<()=>void>}) {
+export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>}) {
   const [data,setData] = useState(empty);
   const [note,setNote] = useState("");
+  const [confirm,setConfirm] = useState<{sample: Scenario|"original"|"incident"|"pair"} | {mode: Mode}>();
+  const choice = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (confirm) choice.current?.focus();
+  }, [confirm]);
   const [report,setReport] = useState<Report>();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -92,6 +118,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<()=>void>}) {
   const reads = useRef({left:0,right:0});
   const [pending,setPending] = useState({left:false,right:false});
   function resetResult() {
+    setConfirm(undefined);
     ++revision.current;
     setReport(undefined);
     setError("");
@@ -123,16 +150,28 @@ export default function Reviewer({demo:trigger}:{demo:Ref<()=>void>}) {
       if (ticket===revision.current) setBusy(false);
     }
   }
-  function example(key:"changed"|"original"|"incident"|"pair") {
+  function hasCustomInputs() {
+    return !note && (data.left || data.right || pending.left || pending.right);
+  }
+  function changeMode(mode: Mode) {
+    if (mode === data.mode) return;
+    if (hasCustomInputs()) setConfirm({mode});
+    else replace({...empty,mode});
+  }
+  function example(key:Scenario|"original"|"incident"|"pair", approved=false) {
+    if (!approved && hasCustomInputs()) {
+      setConfirm({sample:key});
+      return;
+    }
     const sample:Input = key==="incident" ? {...empty,mode:"single",right:format(bybit)}
-      : key==="pair" ? {...empty,mode:"pair",version:"3",left:format(safe),right:format(demo)}
-      : {...empty,left:format(plan),right:format(key==="changed" ? demo : safe)};
+      : key==="pair" ? {...empty,mode:"pair",version:"3",left:format(safe),right:format(proposal("recipient"))}
+      : {...empty,left:format(plan),right:format(key==="original" ? safe : proposal(key))};
     replace(sample,key==="incident" ? "Public Bybit Safe record, 21 February 2025. Inspect the delegatecall." :
       key==="original" ? "Public ENS batch, nonce 250. The example list was reconstructed from this record." :
-      "Test copy of ENS batch 250. We changed one recipient digit and removed the original hash. The real transaction was unchanged.");
+      "Test copy of ENS batch 250. " + scenarios[key==="pair" ? "recipient" : key].note + " The copy omits the original hash. The real transaction was unchanged.");
     void run(sample);
   }
-  useImperativeHandle(trigger,()=>()=>example("changed"));
+  useImperativeHandle(trigger,()=>(key: Scenario)=>example(key));
   function text(side:"left"|"right",value:string) {
     reads.current[side]++;
     setPending(prev=>({...prev,[side]:false}));
@@ -151,7 +190,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<()=>void>}) {
           setPending(prev=>({...prev,[side]:true}));
           try {
             if (file.size>limit(list)) throw Error(list?"List exceeds 32 KiB.":"Record exceeds 1 MiB.");
-            const contents=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+            const contents=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
             if (reads.current[side]===request) text(side,contents);
           } catch (e) {
             if (reads.current[side]===request) {
@@ -161,23 +200,29 @@ export default function Reviewer({demo:trigger}:{demo:Ref<()=>void>}) {
           }
         }}/></label>
       </div>
-      <textarea id={side} spellCheck={false} autoCapitalize="none" autoComplete="off" autoCorrect="off" value={data[side]}
+      <textarea id={side} spellCheck={false} dir="ltr" autoCapitalize="none" autoComplete="off" autoCorrect="off" value={data[side]}
         onChange={e=>text(side,e.target.value)} placeholder={list?"Paste payment list JSON":"Paste Safe Transaction Service JSON"}/>
     </div>;
   }
   return <div className="work">
     <div className="tabline"><div className="modes">{(Object.keys(modes) as Mode[]).map(mode=>
-      <button key={mode} aria-pressed={mode===data.mode} onClick={()=>{if(mode!==data.mode)replace({...empty,mode})}}>{modes[mode]}</button>)}</div>
+      <button key={mode} aria-pressed={mode===data.mode} onClick={()=>changeMode(mode)}>{modes[mode]}</button>)}</div>
       <button className="clear" onClick={()=>replace({...empty,mode:data.mode})}>Clear</button></div>
     <div className="inner">
       <p>{data.mode==="list" ? "Safe v1.3.0+ · 1–32 ERC-20 transfers · Zero gas and refund fields. Use a list from a separate source." :
         "Use one Safe Transaction Service record per file. Confirm the chain and domain independently."}</p>
       <div className="samples"><span>Examples</span>
-        <button onClick={()=>example("changed")}>Changed recipient</button>
+        <button onClick={()=>example("recipient")}>Changed recipient</button>
         <button onClick={()=>example("original")}>Original batch</button>
         <button onClick={()=>example("pair")}>Two versions</button>
         <button onClick={()=>example("incident")}>Bybit incident</button>
       </div>
+      {confirm && <div className="replace" role="group" aria-label="Replace current inputs">
+        <span>{"mode" in confirm ? "Clear your inputs and switch to “"+modes[confirm.mode]+"”?" : "Replace your current inputs with this public example?"}</span>
+        <button type="button" ref={choice} onClick={()=>setConfirm(undefined)}>Keep my inputs</button>
+        {"mode" in confirm ? <button type="button" onClick={()=>replace({...empty,mode:confirm.mode})}>Switch and clear</button> :
+          <button type="button" onClick={()=>example(confirm.sample,true)}>Replace inputs</button>}
+      </div>}
       {note && <p className="caption">{note}</p>}
       {data.mode!=="list" && <div className="settings">
         <label>Chain ID<input inputMode="numeric" value={data.chain} onChange={e=>edit({chain:e.target.value})}/></label>

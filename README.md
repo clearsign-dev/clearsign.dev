@@ -16,7 +16,7 @@ node scripts/engine.mjs
 npm run dev
 ```
 
-The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/9e2705a9153bd0071b748d71c71fc9ceded49b28), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI.
+The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/79be71511ce11d0d39110c663c707e0b7cd84faf), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI.
 
 ## Test the static export
 
@@ -28,13 +28,13 @@ ln -sfn ../../out build/preview/clearsign.dev
 python3 -m http.server 3187 --bind 127.0.0.1 --directory build/preview
 ```
 
-From a second terminal, run `node scripts/browser-check.mjs`. Set `CHROME_PATH` for nonstandard Chrome installations. The check opens four viewport widths, runs the examples, disconnects the browser from the network after the initial review, checks refusals and export, and verifies that editing invalidates the result. It uses a local server and public fixtures. GitHub Pages serves the exported files under the base path reported at deployment time.
+From a second terminal, run `node scripts/browser-check.mjs` and `node scripts/layout-check.mjs`. Set `CHROME_PATH` for nonstandard Chrome installations. The first check opens four viewport widths, runs the examples, disconnects the browser from the network after the initial review, checks refusals and export, and verifies that editing invalidates the result. The layout check covers 26 viewport sizes from a 280-pixel phone to 3840 × 2160, keyboard navigation, reduced motion and data saving. Both tests use local files and public fixtures. The optional `TEST_BROWSER` setting selects `firefox` or `webkit` when those Playwright engines are installed. GitHub Pages serves the exported files under the base path reported at deployment time.
 
 ## Example data
 
-- [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. The changed-recipient demo modifies one digit in a copy and drops its old hash. No endorsement is implied.
-- [Bybit](https://github.com/clearsign-dev/clearsign/tree/9e2705a9153bd0071b748d71c71fc9ceded49b28/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
-- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/9e2705a9153bd0071b748d71c71fc9ceded49b28/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
+- [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. Try the recipient, amount or token example. Each changes one field in a copy of the proposal and removes its old hash. The original record remains unchanged. No endorsement is implied.
+- [Bybit](https://github.com/clearsign-dev/clearsign/tree/79be71511ce11d0d39110c663c707e0b7cd84faf/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
+- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/79be71511ce11d0d39110c663c707e0b7cd84faf/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
 - [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The earlier site brief and research are historical design records.
 
 Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.

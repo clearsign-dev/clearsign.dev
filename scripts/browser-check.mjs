@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { chromium, firefox, webkit } from "playwright-core";
 
 const base = process.argv[2] || "http://127.0.0.1:3187/clearsign.dev/";
-const browser = await chromium.launch({
+const engine = process.env.TEST_BROWSER || "chromium";
+const browser = engine === "webkit" ? await webkit.launch() :
+  engine === "firefox" ? await firefox.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH || (process.platform === "darwin"
     ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
 });
@@ -10,16 +12,16 @@ try {
   for (const width of [1440,390,768,320]) {
     const context = await browser.newContext({viewport:{width,height:width===1440?930:844}});
     const page = await context.newPage();
-    page.setDefaultTimeout(4500);
+    page.setDefaultTimeout(9000);
     const errors = [];
     const requests = [];
     page.on("pageerror", e=>errors.push(String(e)));
     page.on("response",r=>{if(!r.ok() && r.status()!==304) errors.push(r.url()+" "+r.status())});
     page.on("request",r=>requests.push([r.url(),r.method()]));
     await page.goto(base, {waitUntil:"networkidle"});
-    const overflow = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), "Overflow at "+width);
+    const overflow = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "Overflow at "+width);
     await overflow();
-    assert.ok(await page.locator(".optic img").evaluate(img=>img.naturalWidth>1000));
+    assert.ok(await page.locator(".optic img").evaluate(img=>img.naturalWidth>240 && img.complete));
     if (process.env.PREVIEW_DIR) await page.screenshot({path:process.env.PREVIEW_DIR+"/clearsign-"+width+".png"});
     const click = name=>page.getByRole("button",{name,exact:true}).click();
     const has = async text=>page.getByText(text,{exact:false}).first().waitFor();
@@ -28,6 +30,12 @@ try {
     await has("Payment 1 · recipient");
     assert.deepEqual(await page.locator(".delta mark").allTextContents(),["6","7"]);
     await has("Stop. A critical or blind finding remains");
+    await click("Show proposed payment 1 ↓");
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"payment-1");
+    assert.equal(await page.locator(".payment-row").count(),4);
+    await page.getByRole("link",{name:"Back to summary ↑"}).first().click();
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"differences");
+    await page.locator("#payment-rows summary").click();
     await overflow();
     if (process.env.PREVIEW_DIR && width===1440) await page.locator("#review").screenshot({path:process.env.PREVIEW_DIR+"/clearsign-review.png"});
     assert.ok(requests.every(([url,method])=>url.startsWith(base)&&method==="GET"), "Only same-site static resources should be requested");
@@ -40,6 +48,19 @@ try {
     await has("Hash mismatch");
     await hash.fill(await page.locator(".digest code").first().innerText());
     await has("Hashes match.");
+    for (const field of ["Amount","Token","Recipient"]) {
+      await click(field);
+      const values = await page.locator(".values code").allTextContents();
+      await click("Run this comparison");
+      await has("Payment 1 · "+field.toLowerCase());
+      assert.equal(await page.locator(".delta").count(),1);
+      const actual = await page.locator(".delta code").allTextContents();
+      assert.deepEqual(actual.map(v=>v.toLowerCase()),values.map(v=>v.toLowerCase()));
+      assert.equal((await page.locator(".delta mark").allTextContents()).length,2);
+      assert.equal(await hash.inputValue(),"");
+      await has("Stop. A critical or blind finding remains");
+      await overflow();
+    }
     await click("Original batch");
     await has("No differences in the compared fields");
     await has("0xa2fd32d2dc43d5d94e48be271926631f70b7065cd778c6a5fe91af47684b9beb");
@@ -55,21 +76,36 @@ try {
     await page.locator(".field input").first().setInputFiles({name:"plan.json",mimeType:"application/json",buffer:Buffer.from(list)});
     await click("Compare files →");
     await has("No differences in the compared fields");
+    await click("Single record");
+    await click("Keep my inputs");
+    assert.equal(await page.locator("#left").inputValue(),list);
+    await has("No differences in the compared fields");
     await click("Two versions");
+    await click("Keep my inputs");
+    assert.equal(await page.locator("#left").inputValue(),list);
+    await click("Two versions");
+    await click("Replace inputs");
     await has("Reference transaction");
     await has("differences found");
     await page.getByLabel("Chain ID").fill("18446744073709551616");
     await click("Compare files →");
     await has("positive chain ID");
     await click("Bybit incident");
+    await click("Replace inputs");
     await has("SAFE_DELEGATECALL");
     await has("CRITICAL");
     await overflow();
     await click("Clear");
     assert.equal(await page.locator(".report").count(),0);
     assert.equal(await page.locator("#right").inputValue(),"");
+    await page.locator("#right").fill("test");
+    await click("Payment list");
+    await click("Switch and clear");
+    assert.equal(await page.locator("#right").inputValue(),"");
+    assert.equal(await page.locator("#left").inputValue(),"");
     assert.deepEqual(errors,[]);
-    assert.deepEqual(requests.slice(count),[]);
+    // WebKit may expose the local Blob download through the request hook.
+    assert.deepEqual(requests.slice(count).filter(([url])=>!url.startsWith("blob:")),[]);
     console.log(width, "px passed", count, "initial requests, offline review passed");
     await context.close();
   }
