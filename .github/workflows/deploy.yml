@@ -37,6 +37,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -47,6 +49,8 @@ jobs:
         run: npm ci
       - name: Reject high-severity dependency advisories
         run: npm audit --audit-level=high
+      - name: Build and verify the Rust reviewer
+        run: node scripts/engine.mjs
       - name: Build
         # Pages reports where the site will live. At <org>.github.io/<repo>/ that
         # is a subpath, and without it every asset on the page 404s. On a custom
@@ -62,6 +66,7 @@ jobs:
           test -f out/index.html
           test -f out/privacy/index.html
           test -f out/404.html
+          cmp public/reviewer.wasm out/reviewer.wasm
           # Pages would otherwise treat _next/ as Jekyll source and drop it.
           touch out/.nojekyll
           echo "publishing $(find out -type f | wc -l | tr -d ' ') files"

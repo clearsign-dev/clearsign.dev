@@ -1,250 +1,184 @@
-@import "tailwindcss";
-
-/* ClearSign tokens. The rebrand lives here and in layout.tsx (fonts); every
-   component reads these variables and never hardcodes a brand value.
-   See docs/research/BRAND.md for where each value came from. */
-
 :root {
   color-scheme: dark;
-
-  /* Ground and ink */
-  --ground: #000;
-  --bg-primary: #20242d;
-  --ink: #e8ecef;
-  --dark: #121214;
-
-  /* Accent: ClearSign blue on dark, and its deep end for gradients */
-  --accent: #4aa3c9;
-  --accent-deep: #2d6a8a;
-  --accent-rgb: 74 163 201;
-  --accent-deep-rgb: 45 106 138;
-  /* Text on the accent. White on #4aa3c9 is about 2.7:1, so it is dark. */
-  --on-accent: #06141b;
-
-  /* Neutrals, kept from the reference: cool greys that already suit the blue */
-  --heading-fill: rgb(210 215 225);
-  --text: #8a909f;
-  --grey-100: #606372;
-  --grey-200: rgba(93, 95, 115, 0.4);
-  --grey-300: #a8aebc;
-  --grey-400: #29292e;
-  --grey-500: #a8aebc;
-  --grey-600: rgba(43, 44, 48, 0.6);
-  --grey-bg: #20242d;
-  --hairline: rgba(255, 255, 255, 0.2);
-
-  /* Severity colours: content only, for ClearSign's printed output */
-  --sev-critical: #e5484d;
-  --sev-blind: #d9a23a;
-  --sev-warning: #c9b24a;
-  --sev-info: #8a909f;
-
-  /* Type */
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-  --font-display: var(--font-plex-mono), ui-monospace, monospace;
-  --display-weight: 500;
-  --display-tracking: -0.02em;
-  /* Reference sizes scaled by ~0.9 for Plex Mono's wider set (BRAND.md). */
-  --h1-size: 180px;
-  --h2-size: 72px;
-  --h2-large-size: 92px;
-  --word-spacing-mono: -0.35em;
-  --text-base: 1.0625rem;
-
-  /* Layout */
-  --offset-x: 1.2rem;
-  --offset-x-phone: 0.625rem;
-  --offset-y-phone: 5rem;
-  --offset-content: 50%;
-  --offset-content-top: 4.6rem;
-  --container-maxwidth: 1500px;
-  --clip-corner: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%);
-
-  /* Motion */
-  --motion-ease-reveal: cubic-bezier(0.19, 1, 0.22, 1);
-  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-duration-fast: 0.35s;
-  --motion-duration-base: 0.5s;
-  --motion-duration-reveal: 0.75s;
+  --bg: #070a0e;
+  --panel: #0c1016;
+  --line: #242a31;
+  --text: #f5f8fc;
+  --soft: #a7b1bf;
+  --blue: #64e1ff;
+  --mono: var(--font-geist-mono), monospace;
 }
-
-@media (max-width: 1024px), (hover: none), (pointer: coarse) {
-  :root {
-    --motion-duration-fast: 0.44s;
-    --motion-duration-base: 0.62s;
-    --motion-duration-reveal: 0.95s;
-    --motion-ease-standard: cubic-bezier(0.26, 1, 0.34, 1);
-  }
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);font:16px/1.55 var(--font-geist-sans),Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+a {text-decoration:none;color:inherit}
+button, input, textarea, select {font:inherit;color:inherit}
+button {background:none;border:0;padding:0;cursor:pointer}
+button:disabled {opacity:.55;cursor:progress}
+button,a {transition:color .18s,background-color .18s,border-color .18s}
+a:hover,button:hover,.file:hover,.text,.reading a {color:var(--blue)}
+:focus-visible,.file:focus-within {outline:2px solid var(--blue);outline-offset:4px}
+h1,h2,h3,h4,p {margin:0}
+h1,h2,h3,h4 {line-height:1.1;font-weight:550}
+h1 {font-size:clamp(54px,6.04vw,92px);letter-spacing:-.069em;line-height:1.035}
+h1 span {color:var(--blue)}
+h2 {font-size:clamp(34px,3.5vw,55px);letter-spacing:-.055em}
+h3 {font-size:23px;letter-spacing:-.035em;line-height:1.25}
+p {color:var(--soft);line-height:1.65}
+svg {flex:none}
+.wrap {width:min(86%,1280px);margin:auto}
+header {border-bottom:1px solid var(--line)}
+.bar,.logo,nav,.tools,.github,.button,.actions,.label,.assurances,.assurances div,.heading,.text,footer,.resources a,
+.tabline,.modes,.samples,.submit,.field>div,.flags,.settings {display:flex;align-items:center}
+.bar {height:86px;justify-content:space-between;gap:22px}
+.logo {gap:6px;font-size:25px;font-weight:615;letter-spacing:-1.2px;margin-left:-5px}
+.logo:hover {color:white}
+nav,.tools,footer {font-size:14px;font-weight:485;color:#bfc7d1}
+nav {gap:clamp(22px,3.3vw,50px);margin-left:5%}
+.github,.text {gap:9px}
+.tools {gap:30px}
+.button {border:1px solid #39404a;border-radius:9px;padding:0 23px;font-weight:545;font-size:16px;height:54px;gap:12px;width:fit-content;color:var(--text);justify-content:center;white-space:nowrap;background:#10141a}
+.button:hover {background:#1a212b;border-color:#505c68;color:white}
+.button.compact {height:42px;font-size:14px;border-radius:8px;padding:0 17px}
+.button.primary {background:var(--blue);color:#061319;border-color:transparent}
+.primary:hover {background:#a4f0ff;color:#020507}
+.stage {overflow:hidden}
+.hero {display:flex;align-items:center;min-height:clamp(565px,45vw,700px);position:relative;padding:78px 0 88px}
+.stage {background:var(--bg);isolation:isolate}
+.label,.steps b {font:500 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.13em;color:var(--blue)}
+.label {gap:14px;margin-bottom:23px}
+.label i {width:3px;height:13px;margin:0 10px 0 3px;transform:skewX(-24deg);background:var(--blue);box-shadow:5px 0 0 #44b3d4,10px 0 0 #25617b}
+.intro p {font-size:clamp(17px,1.42vw,21px);line-height:1.55;max-width:25em;letter-spacing:-.015em;margin:26px 0 35px;text-wrap:pretty}
+.actions {gap:14px}
+.optic {position:absolute;z-index:-1;right:-11.8%;width:67%;pointer-events:none;mix-blend-mode:screen;mask-image:linear-gradient(to bottom, transparent,black 4%,black 94%,transparent),linear-gradient(to right, transparent,black 10%,black 90%,transparent);mask-composite:intersect}
+.optic img {display:block;width:100%;height:auto}
+.assurances {border-block:1px solid var(--line);padding:30px 0;gap:24px;color:#cad3dc;justify-content:space-around;font-size:15px;font-weight:485;position:relative}
+.assurances:before,.assurances:after {position:absolute;top:-11px;content:"+";color:#627584;font:15px var(--mono)}
+.assurances:before {left:-4px}
+.assurances:after {right:-4px}
+.assurances div {gap:13px}
+.assurances svg {width:23px;height:23px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linejoin:round}
+.section {padding:clamp(72px,7.6vw,116px) 0;border-bottom:1px solid var(--line)}
+.heading,.tabline,.field>div,.resources a {justify-content:space-between}
+.text {font-size:15px;width:fit-content}
+.text:hover,.reading a:hover {color:white}
+.out {transform:rotate(-45deg)}
+.steps,.closing {display:grid;grid-template-columns:repeat(3,1fr);gap:6%;margin-top:58px}
+.steps h3 {margin:22px 0 14px}
+.steps b {display:block;border-top:1px solid #313b45;padding-top:20px}
+.steps p {text-wrap:pretty}
+.stats {margin:44px 0}
+.study {border-top:1px solid var(--line);padding:26px 0 20px;text-wrap:pretty}
+.papers {display:flex;gap:14px 32px;flex-wrap:wrap}
+.stats strong {font-size:clamp(42px,4.2vw,64px);display:block;font-weight:450;letter-spacing:-.055em;margin-bottom:8px;color:#cdf3ff;font-variant-numeric:tabular-nums}
+.closing {margin:0 auto;grid-template-columns:1.1fr 1fr;gap:12%;align-items:center}
+.closing p {margin:22px 0 29px;max-width:480px}
+.resources a {border-bottom:1px solid var(--line);padding:18px 0}
+.resources svg {color:var(--blue)}
+footer {gap:32px;padding:46px 0 60px;flex-wrap:wrap}
+footer .logo {margin-right:auto;color:white}
+.reading {width:min(90%,720px);margin:10vh auto 20vh}
+.reading h1 {font-size:58px;margin:58px 0}
+.reading h2 {font-size:28px;margin:34px 0 12px}
+.reading p {margin-bottom:15px}
+.work {border:1px solid #29303a;background:var(--panel);border-radius:15px;margin-top:36px}
+.tabline,.inner {padding:0 clamp(16px,2.5vw,36px)}
+.tabline {border-bottom:1px solid var(--line);gap:14px}
+.modes,.samples,.settings {gap:26px}
+.modes button,.clear {font-size:15px;padding:22px 0;color:var(--soft);border-bottom:2px solid transparent;font-weight:520}
+.modes button[aria-pressed=true] {color:var(--blue);border-bottom-color:var(--blue)}
+.modes button:hover,.clear:hover,.samples button:hover {color:white}
+.inner {padding-block:30px;font-size:15px}
+.samples {margin:16px 0 24px;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+.samples span,small {color:var(--soft)}
+.samples button,.file {color:var(--blue);font-weight:500}
+p.caption {color:#c0edf9;background:#0c2029;border-left:2px solid var(--blue);padding:12px 17px;margin-bottom:24px}
+.fields {display:flex;gap:24px}
+.field,.settings label {flex:1;min-width:0}
+.field>div {margin-bottom:10px}
+.file {position:relative;font-size:14px;cursor:pointer}
+.file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+textarea,select,input[type=text],input[inputmode] {width:100%;display:block;background:#070a0e;border:1px solid #2d3540;border-radius:7px;padding:12px 14px;font:14px/1.55 var(--mono)}
+textarea {min-height:155px;resize:vertical;font-size:13px;overflow-wrap:anywhere;color:#d4deea}
+textarea::placeholder,input::placeholder {color:#8995a4;opacity:1}
+.settings {margin-bottom:22px}
+.settings select,.settings input,.verification input {margin-top:8px}
+.submit,.flags {gap:18px;flex-wrap:wrap}
+.submit {margin-top:24px}
+small {font-size:14px}
+.report,.error {border-top:1px solid #303945;margin-top:32px;padding-top:30px;overflow-wrap:anywhere;unicode-bidi:isolate}
+.error,.report .caution,.delta b,.flags strong {color:#ffc28b}
+.report p {margin:9px 0 16px}
+.report h3 {font-size:27px}
+.delta {padding:18px;margin:15px 0;background:#15171b;border:1px solid #39342f;border-radius:8px}
+.row {display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;margin-top:12px}
+.row span,.digest,.flags code {color:var(--soft)}
+mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
+.report {scroll-margin-top:20px}
+code {font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#ebf6ff}
+.record,.verification {display:block;margin:26px 0}
+.flags {margin-bottom:14px}
+.digest code {display:block;margin-top:6px}
+details {border-bottom:1px solid var(--line);padding:13px 0}
+summary {cursor:pointer;color:#d3deeb}
+summary:hover {color:var(--blue)}
+details h4 {margin-top:20px}
+@media(max-width:1080px) {
+  .wrap {width:90%}
+  nav {margin:0}
+  .tools {gap:18px}
+  .intro p {max-width:23em}
+  .optic {right:-12%;width:65%}
+  .steps {gap:4%}
 }
-
-@theme inline {
-  --color-ground: var(--ground);
-  --color-ink: var(--ink);
-  --color-accent: var(--accent);
-  --color-accent-deep: var(--accent-deep);
-  --color-text: var(--text);
-  --color-grey-100: var(--grey-100);
-  --color-grey-300: var(--grey-300);
-  --color-grey-400: var(--grey-400);
-  --color-dark: var(--dark);
-  --color-sev-critical: var(--sev-critical);
-  --color-sev-blind: var(--sev-blind);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --breakpoint-desktop: 1024px;
+@media(max-width:880px) {
+  nav {display:none}
+  .hero {min-height:0;padding:65px 0 72px}
+  .intro p {font-size:16px;max-width:20em}
+  .optic {width:60%;right:-10.5%}
+  .assurances {font-size:13px;gap:13px}
+  .assurances div {gap:8px}
+  .steps {grid-template-columns:1fr;gap:28px}
+  .steps h3 {margin:12px 0 8px}
+  .closing {gap:7%}
+  footer {gap:18px}
 }
-
-html,
-body {
-  overscroll-behavior: none;
-  background-color: var(--bg-primary);
-  color: #fff;
-  font-family: var(--font-mono);
-  font-weight: 400;
-  line-height: 120%;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  -webkit-user-select: none;
+@media(max-width:730px) {
+  .bar {height:69px;gap:10px}
+  .tools .github {display:none}
+  .logo {font-size:21px;gap:4px}
+  .logo img {width:36px;height:36px}
+  .button.compact {padding:0 12px;font-size:13px;height:39px;gap:6px}
+  .hero {display:block;padding:54px 0 10px}
+  .intro p {max-width:27em;margin:20px 0 26px;font-size:17px}
+  h1 {font-size:clamp(38px,11.15vw,65px)}
+  .label {font-size:11px;margin-bottom:19px}
+  .actions {gap:10px}
+  .actions .button {padding:0 15px;font-size:14px;height:47px;gap:9px}
+  .optic {position:relative;right:auto;width:min(122%,555px);margin:26px 0 16px;left:50%;transform:translateX(-50%)}
+  .assurances {flex-direction:column;align-items:flex-start;padding:24px 0;gap:17px;font-size:14px}
+  .assurances div {gap:13px}
+  .assurances svg {width:20px;height:20px}
+  .heading,.fields,.settings {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  .section {padding:58px 0}
+  .work {margin-top:22px}
+  .tabline {display:block;position:relative}
+  .modes {gap:20px;overflow-x:auto}
+  .modes button {font-size:13px;padding:15px 0;text-align:left}
+  .clear {position:absolute;right:16px;bottom:-42px;font-size:14px;padding:5px 0;color:var(--blue)}
+  .inner {padding-top:46px;font-size:14px}
+  textarea {min-height:112px}
+  .row {grid-template-columns:1fr;gap:3px}
+  code {font-size:13px}
+  .flags {gap:8px 16px}
+  .steps {margin-top:32px}
+  .closing {grid-template-columns:1fr;gap:35px}
+  footer {font-size:13px;gap:18px 16px}
+  footer .logo {width:100%}
 }
-
-/* The reference's tight word spacing (-0.35em), worked out on every element
-   from its own font size. Set on body alone, it would be computed once at
-   16px and inherited as a fixed -5.6px, which closes the gaps in small text
-   completely. Anything that wants ordinary spacing sets --word-spacing:
-   normal, and its descendants inherit that. */
-:root {
-  --word-spacing: var(--word-spacing-mono);
-}
-
-:where(*) {
-  word-spacing: var(--word-spacing);
-}
-
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-img {
-  -webkit-user-drag: none;
-}
-
-/* The reference tightens word gaps in headings as well as in interface text. */
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
-  text-transform: uppercase;
-  word-spacing: var(--word-spacing-mono);
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  color: var(--grey-100);
-  text-decoration: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  a:hover {
-    color: #fff;
-  }
-}
-
-/* Anything the visitor might want to copy stays selectable. */
-input,
-textarea,
-code,
-pre,
-.selectable {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* Body paragraphs are set in Plex Sans at normal word spacing. The mono
-   interface text around them keeps the reference's tight -0.35em. */
-.section-reveal-paragraph {
-  font-family: var(--font-sans);
-  font-size: var(--text-lg);
-  line-height: var(--text-lg--line-height);
-  max-width: 46ch;
-  text-wrap: pretty;
-  word-spacing: normal;
-  --word-spacing: normal;
-}
-
-@media (max-width: 1435px) {
-  .section-reveal-paragraph {
-    font-size: 15px;
-    line-height: var(--text-base--line-height);
-  }
-}
-
-@media (min-width: 2245px) {
-  .section-reveal-paragraph {
-    font-size: var(--text-3xl);
-    line-height: var(--text-3xl--line-height);
-  }
-}
-
-.mono {
-  font-family: var(--font-mono);
-}
-
-.char,
-.word {
-  display: inline-block;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-
-@media (min-width: 1024px) {
-  .desktop-hide {
-    display: none !important;
-  }
-}
-
-@media (max-width: 1024px) {
-  .desktop-only {
-    display: none !important;
-  }
-}
-
-@keyframes scale-rotate {
-  0% {
-    transform: scale(1) rotate(0deg);
-  }
-  80% {
-    transform: scale(1) rotate(0deg);
-  }
-  90% {
-    transform: scale(0.8) rotate(45deg);
-  }
-  100% {
-    transform: scale(1) rotate(90deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+@media(max-width:380px) {
+  .actions .button {padding:0 11px;font-size:13px;gap:6px}
+  .intro p {font-size:16px}
+  .modes {gap:13px}
+  .button.compact {padding:0 9px}
+  .tools svg {display:none}
 }

@@ -1,14 +1,7 @@
-import type { Metadata } from "next";
-import { VoidPage } from "@/components/void/VoidPage";
-import { NOT_FOUND } from "@/lib/content";
-
-// Every unmatched URL lands here; the static export writes it to 404.html.
-
-export const metadata: Metadata = {
-  title: `${NOT_FOUND.code} — ClearSign`,
-  description: NOT_FOUND.body,
-};
+import Link from "next/link";
 
 export default function NotFound() {
-  return <VoidPage />;
+  return <main className="reading"><span className="label">404</span>
+    <h1>Page not found.</h1>
+    <Link href="/">Return to ClearSign →</Link></main>;
 }

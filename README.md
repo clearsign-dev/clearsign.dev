@@ -1,48 +1,42 @@
-# ClearSign Website
+# ClearSign website
 
-Source for the [ClearSign website](https://clearsign-dev.github.io/clearsign.dev/). The review engine, desktop and mobile clients, embedding interfaces, CLI and experimental signer platform live in [clearsign-dev/clearsign](https://github.com/clearsign-dev/clearsign).
+[Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/clearsign) · [Downloads](https://github.com/clearsign-dev/clearsign/releases) · [Security reports](SECURITY.md)
 
-## Development
+The site lets a reviewer compare an ordered payment list with a Safe transaction, compare two records or inspect one record. The Rust engine runs in WebAssembly in the browser. No wallet, account or signature is required.
 
-Use the Node.js version in `.nvmrc` and install the locked dependencies:
+**Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The desktop downloads have a separate release schedule and are unsigned evaluation builds.
+
+## Local development
+
+Use Node.js 24, npm, Git and rustup. From the repository root, run
 
 ```sh
 npm ci
+node scripts/engine.mjs
 npm run dev
 ```
 
-The development server runs at `http://localhost:3000`. Before submitting a change:
+The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/9e2705a9153bd0071b748d71c71fc9ceded49b28), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI.
+
+## Test the static export
 
 ```sh
-npm run check
+npm audit
+BASE_PATH=/clearsign.dev npm run check
+mkdir -p build/preview
+ln -sfn ../../out build/preview/clearsign.dev
+python3 -m http.server 3187 --bind 127.0.0.1 --directory build/preview
 ```
 
-Next.js exports static files to `out/`. GitHub Actions builds and publishes the site to GitHub Pages; `BASE_PATH` is supplied by the Pages configuration. There is no application server at request time.
+From a second terminal, run `node scripts/browser-check.mjs`. Set `CHROME_PATH` for nonstandard Chrome installations. The check opens four viewport widths, runs the examples, disconnects the browser from the network after the initial review, checks refusals and export, and verifies that editing invalidates the result. It uses a local server and public fixtures. GitHub Pages serves the exported files under the base path reported at deployment time.
 
-## Structure
+## Example data
 
-| Path | Purpose |
-| --- | --- |
-| `src/lib/content.ts` | Public copy and project links |
-| `src/app/` | Metadata, styles, privacy page and error page |
-| `src/components/sections/` | Home-page sections |
-| `src/components/scene/` | Three.js scene |
-| `src/lib/stage/`, `src/lib/motion/` | Scroll state and animation |
-| `src/lib/audio/` | Locally synthesized audio |
-| `docs/research/` | Design notes and original specifications |
+- [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. The changed-recipient demo modifies one digit in a copy and drops its old hash. No endorsement is implied.
+- [Bybit](https://github.com/clearsign-dev/clearsign/tree/9e2705a9153bd0071b748d71c71fc9ceded49b28/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
+- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/9e2705a9153bd0071b748d71c71fc9ceded49b28/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
+- [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The earlier site brief and research are historical design records.
 
-Historical design briefs are not the current source for security or support claims. Check the main repository's [support matrix](https://github.com/clearsign-dev/clearsign/blob/main/docs/10-what-is-supported.md) and [verification record](https://github.com/clearsign-dev/clearsign/blob/main/docs/03-verification-status.md) before changing public copy. Do not describe a selector match as verified execution behaviour or a retrospective fixture as a prevented attack.
+Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.
 
-## Privacy and Reports
-
-The site has no analytics or contact-data collection. Fonts are downloaded at build time and served with the site. Support links open GitHub; GitHub handles information submitted there under its own policies.
-
-[Website issues](https://github.com/clearsign-dev/clearsign.dev/issues) belong in this repository. [Transaction-review issues](https://github.com/clearsign-dev/clearsign/issues/new/choose) and [private security reports](https://github.com/clearsign-dev/clearsign/security/advisories/new) go to the main project. Never post private keys or recovery phrases.
-
-## Design Attribution
-
-The layout and motion were informed by daoism.systems. The project records that its code and assets were implemented separately; the visible design credit is retained. See `docs/research/` for the design history.
-
-## Licence
-
-MIT OR Apache-2.0. See the licence files in this repository.
+Licensed under MIT OR Apache-2.0.

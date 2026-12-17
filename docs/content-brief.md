@@ -1,9 +1,8 @@
-# ClearSign — everything a website needs to say
+# Archived website brief
 
-This is the source material for building clearsign's public site. It is written
-to be handed to whoever or whatever builds it. Every number and claim in it
-comes from the repository and can be checked there; nothing is aspirational
-unless it is marked as such.
+This document and the research directory describe the earlier website.
+For the current scope, build and evidence, see the [project README](../README.md).
+Historical product descriptions and numbers below may be obsolete.
 
 ---
 
