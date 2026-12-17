@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const repository = "https://github.com/clearsign-dev/clearsign.git";
-const commit = "9e2705a9153bd0071b748d71c71fc9ceded49b28";
+const commit = "79be71511ce11d0d39110c663c707e0b7cd84faf";
 const target = "wasm32-unknown-unknown";
 
 function fetchEngine(cwd) {

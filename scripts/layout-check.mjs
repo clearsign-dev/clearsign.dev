@@ -1,0 +1,162 @@
+// Run against the static export. No credentials, real data or network APIs.
+import assert from "node:assert/strict";
+import { chromium, firefox, webkit } from "playwright-core";
+
+const base = process.argv[2] || "http://127.0.0.1:3187/clearsign.dev/";
+const engine = process.env.TEST_BROWSER || "chromium";
+const browser = engine === "webkit" ? await webkit.launch() :
+  engine === "firefox" ? await firefox.launch() : await chromium.launch({
+    executablePath: process.env.CHROME_PATH || (process.platform === "darwin"
+      ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
+  });
+const sizes = [
+  [280,653],[320,568],[360,800],[375,667],[390,844],[412,915],[430,932],
+  [568,320],[640,360],[710,820],[711,820],[768,1024],[844,390],
+  [910,768],[911,720],[1024,768],[1080,780],[1160,760],[1280,720],
+  [1440,900],[1536,864],[1839,1040],[1840,1040],[1920,1080],[2560,1440],[3840,2160],
+];
+const problems = [];
+const fail = message=>problems.push(message);
+const photo = async (page,suffix) => {
+  if (process.env.PREVIEW_DIR && engine === "chromium") {
+    await page.screenshot({path: process.env.PREVIEW_DIR+"/view-"+suffix+".png"});
+  }
+};
+
+try {
+  const ctx=await browser.newContext({ reducedMotion:"reduce", viewport:{width:390,height:844} });
+  const page=await ctx.newPage();
+  const errors=[], urls=[];
+  page.setDefaultTimeout(8500);
+  page.on("pageerror",e=>errors.push(String(e)));
+  page.on("request",r=>urls.push(r.url()));
+  await page.goto(base,{waitUntil:"networkidle"});
+  assert.equal(await page.locator("video").getAttribute("src"),null);
+  await page.getByRole("button",{name:"Open menu"}).press("Enter");
+  assert.ok(await page.getByRole("link",{name:"How it works"}).isVisible());
+  await page.waitForFunction(()=>document.activeElement?.textContent==="How it works");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.getByRole("button",{name:"Open menu"}).evaluate(e=>e===document.activeElement));
+  await page.getByRole("button",{name:"Token", exact:true}).press("Space");
+  await page.getByRole("button",{name:"Run this comparison"}).press("Enter");
+  await page.getByText("Payment 1 · token",{exact:true}).waitFor();
+  await page.locator(".trace").press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"payment-1");
+  await page.locator(".payment-row a").first().press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"differences");
+
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(async()=>{
+      window.scrollTo(0,0);
+      await document.fonts.ready;
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    });
+    const issues = await page.evaluate(()=>{
+      const checks=[];
+      const rect=s=>document.querySelector(s).getBoundingClientRect();
+      if (document.documentElement.scrollWidth > innerWidth+1) checks.push("document overflow");
+      // Header and call to action text must remain fully visible at every breakpoint.
+      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,footer a")) {
+        const r=e.getBoundingClientRect();
+        if (!r.width) continue;
+        // A rotated arrow can paint outside the anchor's content box. Check
+        // inline text boxes and SVG bounds against the viewport separately.
+        const svg=e.querySelector("svg")?.getBoundingClientRect();
+        if (r.left < -1 || r.right > innerWidth+1 || (svg && svg.right > innerWidth+1) ||
+            (e.clientWidth && e.scrollWidth>e.clientWidth+2 && !svg)) {
+          checks.push("clipped "+e.tagName+"." + e.className+" "+e.innerText.slice(0,20));
+        }
+      }
+      const heading=rect("h1");
+      const lineHeight=Number.parseFloat(getComputedStyle(document.querySelector("h1")).lineHeight);
+      if(heading.height/lineHeight > 3.1) checks.push("headline reflow");
+      const logo=rect("header .logo");
+      if (logo.right > rect(".tools").left+1) checks.push("navigation overlap");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches || document.getAnimations().length) checks.push("unexpected motion");
+      if (rect(".actions").bottom > rect(".stage-base").top) checks.push("overlapping controls");
+      return checks;
+    });
+    if(issues.length) fail(width+" "+issues.join(", "));
+    if ([280,320,390,711,911,1440,1920,3840].includes(width)) {
+      await page.locator(".optic img").evaluate(i=>i.decode());
+      await photo(page,width);
+    }
+  }
+  assert.deepEqual(urls.filter(url=>url.endsWith(".mp4")),[]);
+  assert.deepEqual(errors,[]);
+  if(problems.length) throw Error(problems.join("\n"));
+  console.log(engine,sizes.length,"layouts, keyboard and reduced motion passed");
+  await ctx.close();
+
+  const saving=await browser.newPage({viewport:{width:390,height:844}});
+  await saving.addInitScript(()=>Object.defineProperty(navigator,"connection",{value:{saveData:true},configurable:true}));
+  const videos=[];
+  saving.on("request",r=>{if(r.url().endsWith(".mp4")) videos.push(r.url());});
+  await saving.goto(base,{waitUntil:"networkidle"});
+  assert.deepEqual(videos,[]);
+  await saving.getByRole("button",{name:"Play animation"}).press("Enter");
+  await saving.waitForFunction(()=>document.querySelector("video").hasAttribute("src"),null,{timeout:5000});
+  assert.ok((await saving.locator("video").getAttribute("src")).endsWith("registration-704.mp4"));
+  await saving.close();
+  console.log(engine,"data saver passed");
+
+  if(engine==="chromium") {
+    const film=await browser.newPage({viewport:{width:1330,height:820}});
+    film.setDefaultTimeout(9500);
+    await film.goto(base);
+    const play=film.getByRole("button",{name:"Play animation"});
+    const pause=film.getByRole("button",{name:"Pause animation"});
+    await pause.waitFor();
+    await film.waitForFunction(()=>document.querySelector("video").currentTime>0.1);
+    await pause.click();
+    await play.waitFor();
+    await film.locator("#review").scrollIntoViewIfNeeded();
+    await film.evaluate(()=>window.scrollTo(0,0));
+    await play.click();
+    await pause.waitFor();
+    await film.locator("#evidence").scrollIntoViewIfNeeded();
+    await film.waitForFunction(()=>document.querySelector("video").paused);
+    await film.evaluate(()=>window.scrollTo(0,0));
+    await pause.waitFor();
+    await film.emulateMedia({reducedMotion:"reduce"});
+    await play.waitFor();
+    assert.equal(await film.evaluate(()=>document.querySelector("video").paused),true);
+    await film.close();
+    console.log("Play, pause, offscreen suspension and motion preference changes passed");
+
+    // Test the files selected by the browser, including the actual duration.
+    // A partial export can play perfectly until the first missing frame.
+    for (const [width,height,dpr,expected,miss] of [
+      [320,568,1,704,false],
+      [390,844,3,1408,false],
+      [3840,2160,1,2304,false],
+      [1920,1080,2,1408,true],
+    ]) {
+      const monitor=await browser.newPage({
+        viewport:{width,height},deviceScaleFactor:dpr,reducedMotion:"no-preference",
+      });
+      let blocked=false;
+      if (miss) await monitor.route("**/registration-2304.mp4",route=>{
+        blocked=true;
+        return route.abort();
+      });
+      try {
+        await monitor.goto(base);
+        await monitor.waitForFunction(()=>document.querySelector("video").currentTime>0.1,
+          null,{timeout:15000});
+        const [w,h,duration]=await monitor.locator("video").evaluate(
+          v=>[v.videoWidth,v.videoHeight,v.duration]);
+        assert.equal(blocked,miss,"The high-resolution failure path must be exercised");
+        assert.equal(w,expected,"Wrong video size for "+width+"px at "+dpr+"x");
+        assert.equal(h,w*13/16);
+        assert.ok(Math.abs(duration-6.5)<0.01,"Unexpected video duration "+duration);
+      } finally {
+        await monitor.close();
+      }
+    }
+    console.log("All motion sizes, durations and the playback fallback passed");
+  }
+} finally {
+  await browser.close();
+}

@@ -57,6 +57,7 @@ jobs:
         # domain it comes back empty and nothing changes.
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           echo "building for base path: '${BASE_PATH:-/}'"
           npm run build

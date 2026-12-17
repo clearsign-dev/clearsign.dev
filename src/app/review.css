@@ -1,0 +1,78 @@
+.work {border:1px solid #29303a;background:var(--panel);border-radius:9px;margin-top:36px}
+.tabline,.inner {padding:0 clamp(16px,2.5vw,36px)}
+.tabline {border-bottom:1px solid var(--line);gap:14px}
+.modes,.samples,.settings {gap:26px}
+.modes button,.clear {font-size:15px;padding:22px 0;color:var(--soft);border-bottom:2px solid transparent;font-weight:520}
+.modes button[aria-pressed=true] {color:var(--blue);border-bottom-color:var(--blue)}
+.modes button:hover,.clear:hover,.samples button:hover {color:white}
+.inner {padding-block:30px;font-size:15px}
+.samples {margin:16px 0 24px;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+.samples span,small {color:var(--soft)}
+.samples button,.file {color:var(--blue);font-weight:500}
+.replace {display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;border:1px solid #47535b;padding:14px 18px;margin-bottom:20px}
+.replace span {margin-right:auto}
+.replace button {color:var(--blue);min-height:38px}
+.replace button:hover {color:white}
+p.caption {color:#c0edf9;background:#0c2029;border-left:2px solid var(--blue);padding:12px 17px;margin-bottom:24px}
+.fields {display:flex;gap:24px}
+.field,.settings label {flex:1;min-width:0}
+.field>div {margin-bottom:10px}
+.file {position:relative;font-size:14px;cursor:pointer}
+.file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+textarea,select,input[type=text],input[inputmode] {width:100%;display:block;background:#070a0e;border:1px solid #2d3540;border-radius:7px;padding:12px 14px;font:14px/1.55 var(--mono)}
+textarea {min-height:155px;resize:vertical;font-size:13px;overflow-wrap:anywhere;color:#d4deea}
+textarea::placeholder,input::placeholder {color:#8995a4;opacity:1}
+.settings {margin-bottom:22px}
+.settings select,.settings input,.verification input {margin-top:8px}
+.submit,.flags {gap:18px;flex-wrap:wrap}
+.submit {margin-top:24px}
+small {font-size:14px}
+.report,.error {border-top:1px solid #303945;margin-top:32px;padding-top:30px;overflow-wrap:anywhere;unicode-bidi:isolate}
+.error,.report .caution,.delta b,.flags strong {color:#ffc28b}
+.report p {margin:9px 0 16px}
+.report h3 {font-size:27px}
+.delta {padding:18px;margin:15px 0;background:#15171b;border:1px solid #39342f;border-radius:8px}
+.row {display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;margin-top:12px}
+.row span,.digest,.flags code {color:var(--soft)}
+mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
+.report {scroll-margin-top:20px}
+code {font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#ebf6ff}
+.record,.verification {display:block;margin:26px 0}
+.flags {margin-bottom:14px}
+.digest code {display:block;margin-top:6px}
+details {border-bottom:1px solid var(--line);padding:13px 0}
+summary {cursor:pointer;color:#d3deeb}
+summary:hover {color:var(--blue)}
+details h4 {margin-top:20px}
+
+.trace,.payment-row .text {font-size:14px;color:var(--blue);margin-left:18px;min-height:36px}
+.trace:hover,.payment-row .text:hover {color:white;text-decoration:underline;text-underline-offset:4px}
+.payment-row {margin:12px 0 0;padding:14px;border-inline-start:2px solid var(--line)}
+.payment-row h4 {margin-top:0}
+.payment-row:focus,.payment-row:focus-within {background:#0b222c;border-color:var(--blue);outline:none}
+.payment-row .text {margin:10px 0 0}
+.report details summary {min-height:27px}
+#differences:focus {outline:none}
+@media(max-width:730px) {
+  .work {margin-top:22px}
+  .tabline {display:block;position:relative}
+  .modes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+  .modes button {font-size:13px;padding:13px 0;min-height:56px;white-space:normal;text-align:center;text-wrap:balance}
+  .clear {position:absolute;right:16px;bottom:-42px;font-size:14px;padding:5px 0;color:var(--blue)}
+  .fields,.settings {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  .inner {padding-top:46px;font-size:14px}
+  .samples {gap:2px 18px}
+  .samples button,.file {min-height:44px}
+  .file {display:inline-flex;align-items:center}
+  .trace {display:block;margin:4px 0 0;text-align:left}
+  textarea {min-height:112px}
+  input[type=text],input[inputmode],select,textarea {font-size:16px}
+  .row {grid-template-columns:1fr;gap:3px}
+  code {font-size:13px}
+  .flags {gap:8px 16px}
+}
+@media(max-width:380px) {
+  .modes {gap:7px}
+  .field>div {flex-wrap:wrap;gap:0 8px}
+  .delta {padding:14px}
+}

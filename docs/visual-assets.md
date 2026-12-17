@@ -1,9 +1,27 @@
-# ClearSign visual assets
+# Artwork
 
-The [mark](../public/images/clearsign.svg) is an original two-arc vector drawn for this site. The overlapping outlines refer to the two records being compared. Use it on a dark field with no additional border. White is the foreground, cyan the reference. The small browser icon uses the same paths.
+The two concentric arcs in the [site mark](../public/images/clearsign.svg) share a reference line. The three rings in the opening animation represent a payment list, a proposal and the plane where the two are compared. The illustration never receives reviewer inputs or signals that a transaction is safe.
 
-The [hero illustration](../public/images/aperture.webp) is a conceptual still made with the built-in OpenAI ImageGen tool, exported as WebP. It depicts no real device. The underlying site needs no 3D runtime, animation or audio. Geist fonts are served locally.
+## Source
 
-## Generation prompt
+[registration.py](../scripts/artwork/registration.py) constructs the geometry, materials, lights, motion and cameras in Blender Cycles. Every surface and engraving is generated locally. The animation lasts 6.5 seconds and omits the duplicate end frame. [encode.mjs](../scripts/artwork/encode.mjs) checks every input frame and fully decodes each output before replacing the file.
 
-> Use case: stylized-concept. Create a premium 3D art-direction still for an independent crypto transaction verification tool. Landscape 3:2 crop. On a pure near-black #06080c seamless void, a single floating precision optical instrument sculpture: three separated, parallel, upright thick C-shaped rings in exploded view, suspended along a diagonal axis from lower left front to upper right back, like three versions of one open capital C facing the viewer, perfect congruence, aligned 60-degree openings on the right. Sculptural, large, monumental. Oblique three-quarter perspective from slightly above so we can see the thickness, negative space and air between the parts. Front layer macro-machined satin silver titanium with fine radial hairline brushing, softly bevelled mirror edges and minute engraved tick marks along the arc, center ring intensely luminous icy electric cyan-blue optical glass, rear ring thick transparent smoked blue-tinted crystal with internal refractions. A subtle spray of impossibly fine blue glints refracting in the small gaps. Hard narrow rim light, soft box reflections, physically accurate caustics, cinematic black shadows, high contrast. Looks like a tangible Swiss luxury camera mechanism photographed in a studio, sophisticated and crisp, exquisite detail. Center the whole object within the image with black breathing space around all edges. No floor, no pedestal, no light beams, no extra shapes, no text or lettering aside from the form itself, no words, no watermarks, no UI, no coin or shield, no people.
+Run these commands from the site root after `npm ci`. The render uses Blender’s Python module (`bpy` 5.3.1) and FFmpeg with libx264. Render time varies considerably. Set `FFMPEG` if the executable is outside your path. The optional `--metal` flag selects a supported Apple GPU. The optional `--scene` flag saves an editable Blender file. For interrupted jobs use `--resume` only with the same camera, resolution, frame rate and scene.
+
+```sh
+python3 scripts/artwork/registration.py build/still --width 3840 --frames 0 --scene
+python3 scripts/artwork/registration.py build/small --width 1408 --fps 24 --frames all
+python3 scripts/artwork/registration.py build/large --width 2304 --fps 60 --samples 12 --frames all
+node scripts/artwork/encode.mjs posters build/still/dial-000.png
+node scripts/artwork/encode.mjs film build/small
+node scripts/artwork/encode.mjs hd build/large
+```
+
+Different Blender, hardware and encoder versions can produce different pixels. These are rendering instructions, with no reproducible-build claim for artwork.
+
+## Delivery
+
+* Four local WebP stills span 704 to 3840 pixels. A still appears first and stays visible if the video cannot play.
+* The site chooses a single muted video for the visible size. High-density phones can use the 1408-pixel version. Only larger panels select the 2304-pixel film. The 3840-pixel still covers high-density desktop layouts.
+* The video pauses outside the viewport or on a hidden tab. A manual pause persists while the page is open. Reduced motion and supported data-saver preferences begin with the still. The user can opt in.
+* The share card combines the same still, the site mark and Geist text. There are no third-party media requests. The older conceptual `aperture.webp` was generated with OpenAI ImageGen for the previous layout and is unused here.
