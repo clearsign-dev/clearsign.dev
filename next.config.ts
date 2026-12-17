@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 
 // A static site: `npm run build` writes plain files to out/, which any static
@@ -10,10 +12,16 @@ import type { NextConfig } from "next";
 // not need editing when the domain is bought.
 const basePath = process.env.BASE_PATH ?? "";
 
+// Bind this JavaScript build to its exact engine, including local development builds.
+const reviewerHash = createHash("sha256").update(readFileSync("public/reviewer.wasm")).digest("hex");
+if (readFileSync("public/reviewer-sha256.txt","utf8") !== reviewerHash + "  reviewer.wasm\n") {
+  throw Error("Stale reviewer. Run node scripts/engine.mjs before building.");
+}
+
 const nextConfig: NextConfig = {
   output: "export",
   basePath,
-  env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  env: { NEXT_PUBLIC_BASE_PATH: basePath, NEXT_PUBLIC_REVIEWER_SHA256: reviewerHash },
   assetPrefix: basePath || undefined,
   images: { unoptimized: true },
   trailingSlash: true,

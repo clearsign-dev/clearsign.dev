@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { buildPaths, checkModule } from "./wasm-build.mjs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -36,21 +37,20 @@ function buildEngine(checkout) {
   const cwd = join(checkout, "signing-core");
   const targetDir = join(cwd, "target");
   execFileSync("rustup", ["target", "add", target], { cwd, stdio: "inherit" });
+  const { flags, forbidden } = buildPaths(cwd);
   execFileSync(
     "cargo",
     ["build", "--release", "--locked", "-p", "clearsign-wasm", "--target", target],
-    { cwd, stdio: "inherit", env: { ...process.env, CARGO_TARGET_DIR: targetDir } },
+    {
+      cwd, stdio: "inherit",
+      env: { ...process.env, CARGO_TARGET_DIR: targetDir, CARGO_ENCODED_RUSTFLAGS: flags },
+    },
   );
 
   const bytes = readFileSync(join(targetDir, target, "release", "clearsign_wasm.wasm"));
-  const exports = WebAssembly.Module.exports(new WebAssembly.Module(bytes));
-  const missing = ["cs_compare", "cs_payments", "cs_review"].filter(
-    (name) => !exports.some((entry) => entry.name === name && entry.kind === "function"),
-  );
-  if (missing.length) {
-    throw new Error(`Reviewer is missing WASM function exports: ${missing.join(", ")}`);
-  }
-
+  const sha = checkModule(bytes, forbidden);
+  console.log("Reviewer SHA-256", sha);
+  writeFileSync(new URL("../public/reviewer-sha256.txt", import.meta.url), sha + "  reviewer.wasm\n");
   writeFileSync(new URL("../public/reviewer.wasm", import.meta.url), bytes);
   console.log(`Wrote public/reviewer.wasm (${bytes.length} bytes)`);
 }

@@ -36,10 +36,16 @@ async function load() {
     modulePromise = fetch(base + "/reviewer.wasm", { credentials: "omit", redirect: "error" })
       .then(async r => {
         if (!r.ok) throw Error();
-        return WebAssembly.compile(await r.arrayBuffer());
+        const bytes = await r.arrayBuffer();
+        // A cache can serve an older, valid engine alongside newer UI code.
+        // Never run it. The page and browser themselves must still be trusted.
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const sha = Array.from(digest, b => b.toString(16).padStart(2,"0")).join("");
+        if (sha !== process.env.NEXT_PUBLIC_REVIEWER_SHA256) throw Error();
+        return WebAssembly.compile(bytes);
       }).catch(() => {
         modulePromise = undefined;
-        throw Error("The local reviewer could not load. Reload the page and try again.");
+        throw Error("The local reviewer could not load or be verified. Reload the page over HTTPS or localhost.");
       });
   }
   return modulePromise;
