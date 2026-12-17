@@ -9,6 +9,7 @@ out/
 build/
 dist/
 /public/reviewer.wasm
+/public/reviewer-sha256.txt
 
 # Environment
 .env

@@ -9,6 +9,34 @@ const browser = engine === "webkit" ? await webkit.launch() :
     ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
 });
 try {
+  // A valid engine with one extra empty custom section must also be refused.
+  // Exercise the retry on the same tab to catch a cached rejected promise.
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    const pattern = "**/reviewer.wasm";
+    let replaced = false;
+    await page.route(pattern, async route => {
+      const response = await route.fetch();
+      assert.ok(response.ok());
+      const original = await response.body();
+      const stale = Buffer.concat([original,Buffer.from([0,1,0])]);
+      assert.ok(WebAssembly.validate(stale));
+      replaced = true;
+      await route.fulfill({response,body:stale});
+    });
+    await page.goto(base, {waitUntil:"networkidle"});
+    await page.getByRole("button",{name:"Original batch",exact:true}).click();
+    await page.getByText("could not load or be verified",{exact:false}).waitFor();
+    assert.ok(replaced);
+    assert.equal(await page.locator(".report").count(),0);
+    await page.unroute(pattern);
+    await page.getByRole("button",{name:"Compare files →",exact:true}).click();
+    await page.getByText("No differences in the compared fields",{exact:true}).waitFor();
+    await context.close();
+    console.log("Mismatched reviewer refused, correct reviewer accepted on retry");
+  }
   for (const width of [1440,390,768,320]) {
     const context = await browser.newContext({viewport:{width,height:width===1440?930:844}});
     const page = await context.newPage();
