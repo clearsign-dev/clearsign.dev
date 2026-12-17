@@ -1,5 +1,4 @@
-# The site has no server and nothing runs at request time, so there is one
-# question worth asking on every change: does it still build?
+# Test a static export under the repository path, including offline comparisons.
 name: verify
 
 on:
@@ -17,6 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -27,7 +28,11 @@ jobs:
         run: npm audit --audit-level=high
       - name: Lints
         run: npm run lint
+      - name: Build and verify the Rust reviewer
+        run: node scripts/engine.mjs
       - name: Build
+        env:
+          BASE_PATH: /clearsign.dev
         # `next build` type-checks as it goes, so this covers TypeScript too.
         run: npm run build
       - name: Check the export is really static
@@ -36,4 +41,15 @@ jobs:
           test -f out/index.html
           test -f out/privacy/index.html
           test -f out/404.html
+          cmp public/reviewer.wasm out/reviewer.wasm
           echo "static export: $(find out -type f | wc -l | tr -d ' ') files"
+      - name: Test the static reviewer in Chrome
+        run: |
+          set -euo pipefail
+          mkdir -p build/preview
+          ln -s ../../out build/preview/clearsign.dev
+          python3 -m http.server 3187 --bind 127.0.0.1 --directory build/preview &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent --output /dev/null http://127.0.0.1:3187/clearsign.dev/
+          CHROME_PATH="$(command -v google-chrome)" node scripts/browser-check.mjs
