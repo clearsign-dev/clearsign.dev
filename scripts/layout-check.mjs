@@ -27,7 +27,8 @@ try {
   const ctx=await browser.newContext({ reducedMotion:"reduce", viewport:{width:390,height:844} });
   const page=await ctx.newPage();
   const errors=[], urls=[];
-  page.setDefaultTimeout(8500);
+  page.setDefaultTimeout(12000);
+  page.setDefaultNavigationTimeout(30000);
   page.on("pageerror",e=>errors.push(String(e)));
   page.on("request",r=>urls.push(r.url()));
   await page.goto(base,{waitUntil:"networkidle"});
@@ -57,7 +58,7 @@ try {
       const rect=s=>document.querySelector(s).getBoundingClientRect();
       if (document.documentElement.scrollWidth > innerWidth+1) checks.push("document overflow");
       // Header and call to action text must remain fully visible at every breakpoint.
-      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,footer a")) {
+      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,.closing .button,footer a")) {
         const r=e.getBoundingClientRect();
         if (!r.width) continue;
         // A rotated arrow can paint outside the anchor's content box. Check

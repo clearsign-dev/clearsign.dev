@@ -69,7 +69,9 @@ nav a:is(:hover,:focus-visible)::after {transform:scaleX(1)}
 .intro {position:relative;z-index:1;pointer-events:none}
 .intro>* {pointer-events:auto;width:fit-content}
 .intro p {font-size:clamp(17px,1.34vw,22px);line-height:1.55;max-width:24em;letter-spacing:-.018em;margin:27px 0 34px;color:#b7c1cb}
-.actions {gap:32px}
+.actions {gap:32px;flex-wrap:wrap;row-gap:6px}
+.closing .button {max-width:100%;height:auto;min-height:55px;white-space:normal;padding-block:12px}
+.closing .button svg {flex-shrink:0}
 .actions .text {height:48px;color:#d6dfe8}
 .actions .text:hover {color:white}
 .instrument {position:absolute;right:-3%;width:59%;pointer-events:none;isolation:isolate;mix-blend-mode:screen}

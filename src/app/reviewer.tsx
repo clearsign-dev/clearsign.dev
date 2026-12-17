@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useLayoutEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { limit, review, type Input, type Mode, type Report, type Review } from "./engine";
 import { proposal, scenarios, type Scenario } from "./examples";
 import safe from "./fixtures/safe.json";
@@ -9,6 +9,7 @@ import bybit from "./fixtures/bybit.json";
 
 const format = (v: unknown) => JSON.stringify(v,null,2);
 const empty: Input = { mode: "list", chain: "1", version: "0", left: "", right: "" };
+type Side = "left" | "right";
 const modes = {list:"Payment list",pair:"Two Safe records",single:"Single record"};
 
 
@@ -54,6 +55,13 @@ function PaymentLink({field,count}:{field:string;count:number}) {
   }}>Show proposed payment {match[1]} ↓</button>;
 }
 
+const comparisonMessage = {
+  not_entered: "No independent hash entered.",
+  invalid: "Enter the entire 32-byte hash.",
+  mismatch: "Hash mismatch. Stop and investigate.",
+  match: "Hashes match. All findings still apply.",
+};
+
 function Results({report}:{report:Report}) {
   const start = useRef<HTMLElement>(null);
   useEffect(()=>{
@@ -62,11 +70,24 @@ function Results({report}:{report:Report}) {
   },[report]);
   const [hash,setHash] = useState("");
   const {changes,candidate,reference,payments} = report;
+  const comparison = !hash ? "not_entered" : !/^0x[0-9a-fA-F]{64}$/.test(hash) ? "invalid"
+    : hash.toLowerCase() === candidate.hash.toLowerCase() ? "match" : "mismatch";
+  const check = useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    if (comparison !== "not_entered") check.current?.scrollIntoView({block:"nearest",behavior:"instant"});
+  },[comparison]);
   const qty = changes?.length ?? 0;
   const summary = qty ? qty + (qty===1?" difference found":" differences found") :
     changes ? "No differences in the compared fields" : "Transaction decoded";
   const exportReport = () => {
-    const url = URL.createObjectURL(new Blob([format(report)],{type:"application/json"}));
+    // Keep the engine findings intact. Never save text pasted into the hash field.
+    const userHashCheck = {
+      target: "candidate.hash",
+      status: comparison,
+      message: comparisonMessage[comparison],
+      limitation: "Manual comparison only. Source unverified. This report does not authorize signing.",
+    };
+    const url = URL.createObjectURL(new Blob([format({...report,userHashCheck})],{type:"application/json"}));
     const link = document.createElement("a");
     link.download = "clearsign-review.json";
     link.href = url;
@@ -92,12 +113,15 @@ function Results({report}:{report:Report}) {
         document.getElementById("differences")?.focus();
       }}>Back to summary ↑</a></div>)}</details>}
     <RecordDetails data={candidate} label="Proposed transaction"/>
-    <label className="verification">Compare with a hash from an independent display
-      <input type="text" spellCheck={false} value={hash} autoComplete="off" placeholder="0x followed by 64 hex digits" onChange={e=>setHash(e.target.value)}/>
-    </label>
-    {hash && <p role="status" className="caution">{!/^0x[0-9a-fA-F]{64}$/.test(hash) ? "Enter the entire 32-byte hash." :
-      hash.toLowerCase()===candidate.hash.toLowerCase() ? "Hashes match. All findings still apply." : "Hash mismatch. Stop and investigate."}</p>}
     {reference && <RecordDetails data={reference} label="Reference transaction"/>}
+    <div className="verification" ref={check}>
+      <label>Compare the proposed hash with an independent display
+        <input type="text" spellCheck={false} value={hash} autoComplete="off" autoCorrect="off" autoCapitalize="none"
+          aria-describedby="hash-status" placeholder="0x followed by 64 hex digits" onChange={e=>setHash(e.target.value)}/>
+      </label>
+      <p role="status" id="hash-status" className={hash ? "caution" : ""}>{comparisonMessage[comparison]}</p>
+    </div>
+    <p className="export-note">The report includes this comparison result. It omits the text you enter above.</p>
     <button className="button compact" onClick={exportReport}>Save report as JSON ↓</button>
     <a className="text" href="#review" style={{marginTop:18}}>↑ Back to inputs</a>
   </article>;
@@ -111,9 +135,18 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
   useEffect(() => {
     if (confirm) choice.current?.focus();
   }, [confirm]);
-  const [report,setReport] = useState<Report>();
+  const [report,setReport] = useState<{value:Report; id:number}>();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
+  const problem = useRef<HTMLDivElement>(null);
+  const [fileErrors,setFileErrors] = useState<Partial<Record<Side,string>>>({});
+  const rejected = Boolean(fileErrors.left || fileErrors.right);
+  useEffect(()=>{
+    if (error || fileErrors.left || fileErrors.right) {
+      problem.current?.focus({preventScroll:true});
+      problem.current?.scrollIntoView({block:"center",behavior:"instant"});
+    }
+  },[error,fileErrors]);
   const revision = useRef(0);
   const reads = useRef({left:0,right:0});
   const [pending,setPending] = useState({left:false,right:false});
@@ -128,6 +161,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
     reads.current.left++;
     reads.current.right++;
     setPending({left:false,right:false});
+    setFileErrors({});
     resetResult();
     setNote(caption);
     setData(next);
@@ -143,7 +177,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
     setBusy(true);
     try {
       const output = await review(input);
-      if (ticket===revision.current) setReport(output);
+      if (ticket===revision.current) setReport({value:output,id:ticket});
     } catch (e) {
       if (ticket===revision.current) setError(e instanceof Error ? e.message : "Could not complete this review.");
     } finally {
@@ -172,32 +206,45 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
     void run(sample);
   }
   useImperativeHandle(trigger,()=>(key: Scenario)=>example(key));
-  function text(side:"left"|"right",value:string) {
+  function acceptCurrent(side:Side) {
+    setFileErrors(prev=>prev[side] ? {...prev,[side]:undefined} : prev);
+  }
+  function text(side:Side,value:string) {
+    acceptCurrent(side);
     reads.current[side]++;
     setPending(prev=>({...prev,[side]:false}));
     edit({[side]:value});
   }
-  function field(side:"left"|"right",title:string) {
+  async function loadFile(side:Side,title:string,list:boolean,file:File) {
+    // Invalidate the previous review immediately. Keep the old text until
+    // the replacement has passed the size and UTF-8 checks.
+    resetResult();
+    acceptCurrent(side);
+    const request=++reads.current[side];
+    setPending(prev=>({...prev,[side]:true}));
+    try {
+      if (file.size===0) throw Error("The file is empty.");
+      if (file.size>limit(list)) throw Error(list?"List exceeds 32 KiB.":"Record exceeds 1 MiB.");
+      const contents=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+      if (!contents.trim()) throw Error("The file is empty.");
+      if (reads.current[side]===request) text(side,contents);
+    } catch (e) {
+      if (reads.current[side]===request) {
+        const message=e instanceof Error ? e.message : "Unreadable file.";
+        setFileErrors(prev=>({...prev,[side]:title + " was not replaced. " + message}));
+        setPending(prev=>({...prev,[side]:false}));
+      }
+    }
+  }
+  function field(side:Side,title:string) {
     const list = side==="left" && data.mode==="list";
     return <div className="field">
       <div><label htmlFor={side}>{title}</label>
-        <label className="file">Open file<input type="file" accept=".json,application/json" aria-label={"Open "+title} onChange={async e=>{
+        <label className="file">Open file<input type="file" accept=".json,application/json" aria-label={"Open "+title} onChange={e=>{
           const file=e.target.files?.[0];
           e.target.value="";
           if (!file) return;
-          text(side,"");
-          const request=reads.current[side];
-          setPending(prev=>({...prev,[side]:true}));
-          try {
-            if (file.size>limit(list)) throw Error(list?"List exceeds 32 KiB.":"Record exceeds 1 MiB.");
-            const contents=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
-            if (reads.current[side]===request) text(side,contents);
-          } catch (e) {
-            if (reads.current[side]===request) {
-              setError(e instanceof Error ? e.message : "Unreadable file.");
-              setPending(prev=>({...prev,[side]:false}));
-            }
-          }
+          void loadFile(side,title,list,file);
         }}/></label>
       </div>
       <textarea id={side} spellCheck={false} dir="ltr" autoCapitalize="none" autoComplete="off" autoCorrect="off" value={data[side]}
@@ -233,11 +280,26 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
         {data.mode!=="single" && field("left",data.mode==="list"?"Payment list":"Reference record")}
         {field("right","Proposed transaction")}
       </div>
-      <div className="submit"><button className="button primary compact" disabled={busy||pending.left||pending.right} onClick={()=>run(data)}>
+      {(error || rejected) && <div className="error" role="alert" ref={problem} tabIndex={-1}>
+        {error && <p>Review stopped. {error}</p>}
+        {(["left","right"] as const).map(side=>fileErrors[side] && <div key={side}>
+          <p>{fileErrors[side]}</p>
+          {data[side] && <button className="text" type="button" onClick={()=>{
+            acceptCurrent(side);
+            document.getElementById(side)?.focus();
+          }}>
+            Keep {side==="right" ? "current proposal" : data.mode==="list" ? "current list" : "current reference"}
+          </button>}
+        </div>)}
+        {data.mode!=="single" && <button className="text" type="button" onClick={()=>document.getElementById("left")?.focus()}>
+          {data.mode==="list" ? "Edit list" : "Edit reference"} ↑
+        </button>}
+        <button className="text" type="button" onClick={()=>document.getElementById("right")?.focus()}>Edit proposal ↑</button>
+      </div>}
+      <div className="submit"><button className="button primary compact" disabled={busy||pending.left||pending.right||rejected} onClick={()=>run(data)}>
         {busy?"Checking…":data.mode==="single"?"Review transaction":"Compare files"} →</button>
         <small>Use public test data only. Never enter keys or recovery phrases.</small></div>
-      {error && <p className="error" role="alert">Review stopped. {error}</p>}
-      <div aria-live="polite">{report && <Results report={report}/>}</div>
+      <div aria-live="polite">{report && <Results key={report.id} report={report.value}/>}</div>
     </div>
   </div>;
 }

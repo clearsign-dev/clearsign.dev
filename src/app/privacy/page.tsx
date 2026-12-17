@@ -9,6 +9,7 @@ export default function Privacy() {
     <h1>Privacy</h1>
     <h2>What stays in the browser</h2>
     <p>The reviewer reads the files or text you provide in this tab. It runs a local WebAssembly module. {product} does not send transaction data to a server, connect to a wallet, use analytics or save your inputs to browser storage. Clear removes the current inputs and results from the interface. It cannot guarantee memory erasure.</p>
+    <p>If you save a report, it contains the transaction details, findings and the outcome of any manual hash comparison. It omits the text entered in the hash field. Keep the file private.</p>
     <h2>What stays on a phone</h2>
     <p>The iOS and Android test builds run the Rust reviewer on your phone. You can try the examples without an account. The app reads clipboard text when you choose Paste. Your operating system may sync that clipboard to other devices. The document picker can fetch files from cloud storage and creates a local cache copy. The app tries to delete that copy after reading. Interruptions or errors may leave it on the device. Clear removes the current inputs and results from that screen.</p>
     <p>The app does not send your review inputs to us, run advertising or analytics, or collect wallet credentials. Device backups, crash reporting, keyboards and file providers have their own privacy settings. Choose a local file and use sample data.</p>

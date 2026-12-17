@@ -131,7 +131,7 @@ export default function Home() {
                   showExample("recipient");
                 }
               }}>Try an example <Arrow/></a>
-              <a className="text" href={repo+"/releases"}>Downloads <Arrow out/></a>
+              <a className="text" href={repo+"/releases"}>Unsigned builds <Arrow out/></a>
             </div>
           </div>
           <Instrument/>
@@ -156,7 +156,7 @@ export default function Home() {
         <div className="metrics">
           <div><strong>10,851</strong>
             <h3>Safe records replayed</h3>
-            <p>Every locally computed signing hash matched the service record in a sample across 27 networks.</p>
+            <p>Hashes agreed across 27 networks. Confirmations selected the domain for 8,693 records. The remaining 2,158 relied on the service hash itself.</p>
             <a className="text" href={docs+"11-benchmarks.md"}>Historical sample <Arrow out/></a>
           </div>
           <div><strong>1,773</strong>
@@ -179,8 +179,8 @@ export default function Home() {
         <div>
           <div className="label"><span>04</span> Developers</div>
           <h2>Use the engine</h2>
-          <p>Test the Rust library or embed it in a review workflow. The desktop downloads are older, unsigned evaluation builds. Keep real keys and funds out of the pilot.</p>
-          <a className="button primary" href={pilot}>Join the pilot <Arrow out/></a>
+          <p>Test the Rust library or embed it in a review workflow. The desktop downloads are older, unsigned evaluation builds. Use only public examples. The pilot form opens a public GitHub issue. Leave out contact details and transaction data.</p>
+          <a className="button primary" href={pilot}>Pilot interest on GitHub <Arrow out/></a>
         </div>
         <div className="resources">
           <a href={docs+"17-payment-review.md"}>Payment examples <Arrow out/></a>

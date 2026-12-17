@@ -36,6 +36,12 @@ small {font-size:14px}
 .row span,.digest,.flags code {color:var(--soft)}
 mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
 .report {scroll-margin-top:20px}
+.verification {scroll-margin-block:16px}
+.verification #hash-status {margin-bottom:0}
+.report .export-note {color:#b9c8d9;font-size:14px}
+.error {scroll-margin-block:16px}
+.error .text {min-height:44px;color:var(--blue);margin:0 20px 0 0}
+.error:focus {outline-offset:6px}
 code {font:14px/1.6 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;color:#ebf6ff}
 .record,.verification {display:block;margin:26px 0}
 .flags {margin-bottom:14px}
