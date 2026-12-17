@@ -1,7 +1,12 @@
 import { product } from "../brand";
 import Link from "next/link";
+import { pageMetadata } from "../site-metadata";
 
-export const metadata = {title: "Privacy | " + product};
+export const metadata = pageMetadata(
+  "privacy/",
+  "Privacy | " + product,
+  "What stays on your device when you review a Safe transaction, what the website host receives and what to keep private.",
+);
 
 export default function Privacy() {
   return <main className="reading">
