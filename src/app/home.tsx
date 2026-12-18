@@ -157,7 +157,7 @@ export default function Home() {
         <div className="label"><span>02</span> Developer preview</div>
         <div className="heading"><h2 id="review-title">Review a transaction</h2>
           <a className="text" href={docs+"17-payment-review.md"}>File format <Arrow out/></a></div>
-        <p className="instructions">Use public examples only. Try <strong>Changed recipient</strong> to see where the money was meant to go and where the proposal points. No files or wallet needed.</p>
+        <p className="instructions">Use public examples only. We built a payment list from a public proposal, then changed one address in a copy. Try <strong>Changed recipient</strong> to compare them. No files or wallet needed.</p>
         <details className="guide">
           <summary>New to shared wallets?</summary>
           <dl>
