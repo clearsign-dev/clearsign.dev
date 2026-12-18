@@ -13,7 +13,7 @@ export const scenarios = {
     display: "0x" + edit(recipient),
     before: recipient,
     after: edit(recipient),
-    reason: "The address ends in " + first.recipient.at(-1) + " on the list and " + edit(recipient).at(-1) + " in the proposal. That points to a different recipient. Stop and check the full address.",
+    reason: "The address ends in " + first.recipient.at(-1) + " on the list and " + edit(recipient).at(-1) + " in the proposal. Same amount, different address. Stop and check the full address.",
     note: "Changed the last digit of the first recipient.",
   },
   amount: {
