@@ -18,6 +18,13 @@ try {
     for (const route of ["", "privacy/", "demo/"]) {
       await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
       const expected = new URL(route,site).href;
+      if (route === "privacy/") {
+        // Keep inline links recognizable without color, hover or JavaScript.
+        const links = page.locator("main p a");
+        await links.first().waitFor();
+        assert.ok(await links.evaluateAll(items => items.every(a =>
+          getComputedStyle(a).textDecorationLine.includes("underline"))));
+      }
       if (route === "demo/") {
         assert.match(await page.getByRole("link",{name:/Open Would you sign/}).getAttribute("href"),/Taldoko-Wide-Captioned\.mp4$/);
         assert.equal(await page.getByRole("button",{name:/Play Would you sign/}).count(),0);
