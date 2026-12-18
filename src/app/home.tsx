@@ -134,7 +134,7 @@ export default function Home() {
           <div className="intro">
             <div className="label"><i/> Crypto payment checks</div>
             <h1 id="hero-title">One digit can<br/>change who<br/>gets paid<span>.</span></h1>
-            <p>Taldoko compares your team’s payment list with what your Safe wallet asks you to approve. Check the recipient, amount and token before you sign.</p>
+            <p>Taldoko compares your team’s payment list with a request in Safe, a shared crypto wallet. Check each address, amount and token before you sign.</p>
             <div className="actions">
               <a href="#review" className="button primary" onClick={event => {
                 if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && demo.current) {

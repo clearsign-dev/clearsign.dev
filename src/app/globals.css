@@ -144,6 +144,7 @@ footer .logo {margin-right:auto;color:white}
 .reading h1 {font-size:58px;margin:58px 0}
 .reading h2 {font-size:28px;margin:34px 0 12px}
 .reading p {margin-bottom:15px}
+.reading p a {text-decoration:underline;text-decoration-thickness:.075em;text-underline-offset:.18em}
 
 @media(min-width:1840px) {
   .bar,.stage .wrap,footer.wrap {width:min(86%,2880px)}
