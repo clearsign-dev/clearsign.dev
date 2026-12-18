@@ -215,7 +215,7 @@ export default function Home() {
         </div>
       </section>
     </main>
-    <footer className="wrap"><Logo/><Link href="/privacy/">Privacy</Link>
+    <footer className="wrap"><Logo/><Link href="/privacy/" prefetch={false}>Privacy</Link>
       <a href={repo+"/issues"}>Support</a><a href={repo+"/security/advisories/new"}>Report a vulnerability</a><GitHub/>
     </footer>
   </div>;

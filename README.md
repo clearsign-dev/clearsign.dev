@@ -14,6 +14,8 @@ The comparison runs in your browser using Rust compiled to WebAssembly. You can 
 
 ## Saved reports
 
+A payment list uses a positive integer for `chainId`. In the downloaded report, `chainId` is a decimal **string**, including on Ethereum (`"1"`). This preserves all 64 bits in browsers. Older reports used a number and were limited to JavaScript’s safe integer range. The browser passes the original list to Rust unchanged.
+
 The browser adds a `userHashCheck` field to downloaded JSON. Its status is `not_entered`, `invalid`, `mismatch` or `match` for the proposed transaction. This is a manual comparison with the text the user entered. The report omits that input. The browser cannot authenticate its source. The engine’s own `hashConfirmed` field describes the hash supplied in the file. A match in either check leaves every finding in force. The report has no signature and cannot serve as approval.
 
 If a file cannot be read, the previous text stays in place and the old report disappears. Edit or replace that field, or explicitly keep its previous contents before reviewing again.
