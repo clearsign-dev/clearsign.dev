@@ -51,6 +51,13 @@ test("retry a stale module, then use only the pinned bytes for each supported mo
     assert.equal(candidate.hash,JSON.parse(right).safeTxHash);
     assert.equal(candidate.hashConfirmed,true);
     assert.equal(candidate.chainBound,right===safe);
+    if (right === legacy) {
+      assert.equal(candidate.domain, "v1.1.x"); // API v1 identifier for both legacy versions.
+      assert.ok(candidate.findings.some(({code,message}) =>
+        code === "SIGNATURE_NOT_CHAIN_BOUND" && message.includes("could be reused on another network")));
+      assert.ok(candidate.sections.some(({fields}) => fields.some(([name,value]) =>
+        name === "Contract version domain" && value === "v1.1.x or v1.2.0")));
+    }
   }
   const pair = await review({...input,mode:"pair",left:safe,version:"3"});
   assert.equal(pair.reference.hash, pair.candidate.hash);

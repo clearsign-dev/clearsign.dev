@@ -22,7 +22,7 @@ node scripts/engine.mjs
 npm run dev
 ```
 
-The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/ecae60265a73c8960e267453952db233ab77ba7d), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
+The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/66bd651dcf457c8b51c3c149a52207d9c86a3db1), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
 
 ## Check which reviewer you have
 
@@ -51,8 +51,8 @@ From a second terminal, run `node scripts/browser-check.mjs` and `node scripts/l
 ## Example data
 
 - [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. Try the recipient, amount or token example. Each changes one field in a copy of the proposal and removes its old hash. The original record remains unchanged. No endorsement is implied.
-- [Bybit](https://github.com/clearsign-dev/clearsign/tree/ecae60265a73c8960e267453952db233ab77ba7d/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
-- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/ecae60265a73c8960e267453952db233ab77ba7d/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
+- [Bybit](https://github.com/clearsign-dev/clearsign/tree/66bd651dcf457c8b51c3c149a52207d9c86a3db1/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
+- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/66bd651dcf457c8b51c3c149a52207d9c86a3db1/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
 - [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The earlier site brief and research are historical design records.
 
 Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.

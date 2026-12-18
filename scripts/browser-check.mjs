@@ -196,6 +196,9 @@ try {
     await click("Bybit incident");
     await click("Replace inputs");
     await has("SAFE_DELEGATECALL");
+    assert.equal(await page.locator(".record .flags code").innerText(), "v1.1.x or v1.2.0");
+    await has("SIGNATURE_NOT_CHAIN_BOUND");
+    await has("could be reused on another network");
     await has("CRITICAL");
     await overflow();
     await click("Clear");
