@@ -1,4 +1,5 @@
-.work {border:1px solid #29303a;background:var(--panel);border-radius:9px;margin-top:36px}
+.work {min-inline-size:0;margin:0;padding:0;border:1px solid #29303a;background:var(--panel);border-radius:9px;margin-top:36px}
+.work:disabled .file,.work:disabled .file input {cursor:progress}
 .tabline,.inner {padding:0 clamp(16px,2.5vw,36px)}
 .tabline {border-bottom:1px solid var(--line);gap:14px}
 .modes,.samples,.settings {gap:26px}

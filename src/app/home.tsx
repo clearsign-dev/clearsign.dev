@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { docs, pilot, product, repo } from "./brand";
 import { scenarios, type Scenario } from "./examples";
 import Instrument from "./instrument";
@@ -74,7 +74,7 @@ function Navigation() {
   </header>;
 }
 
-function Example({load}:{load:LoadExample}) {
+function Example({load,ready}:{load:LoadExample;ready:boolean}) {
   const [selected, setSelected] = useState<Scenario>("recipient");
   const active = scenarios[selected];
   function value(text: string) {
@@ -88,7 +88,7 @@ function Example({load}:{load:LoadExample}) {
         <p>Start with four public payments. Change one field in a copy and run it through the reviewer.</p>
         <div className="switch" role="group" aria-label="Choose a field to change">
           {(Object.keys(scenarios) as Scenario[]).map(key =>
-            <button key={key} type="button" aria-pressed={key===selected}
+            <button key={key} type="button" disabled={!ready} aria-pressed={key===selected}
               onClick={() => setSelected(key)}>{scenarios[key].name}</button>)}
         </div>
       </div>
@@ -102,13 +102,19 @@ function Example({load}:{load:LoadExample}) {
           <span className="connector" key={selected} aria-hidden="true"/>
           <p>{active.reason}</p>
         </div>
-        <button type="button" className="text" onClick={() => load(selected)}>Run this comparison <Arrow/></button>
+        <button type="button" className="text" disabled={!ready} onClick={() => load(selected)}>Run this comparison <Arrow/></button>
       </div>
     </div>
   </section>;
 }
 
+// Keep the static form disabled until React can handle its first input.
+const subscribe = () => () => {};
+const clientReady = () => true;
+const staticPage = () => false;
+
 export default function Home() {
+  const ready = useSyncExternalStore(subscribe, clientReady, staticPage);
   const demo = useRef<LoadExample | null>(null);
   function showExample(key: Scenario) {
     document.getElementById("review")?.scrollIntoView();
@@ -141,14 +147,14 @@ export default function Home() {
           <span>Runs locally <b>·</b> No wallet connection <b>·</b> Open source</span>
         </div>
       </div>
-      <Example load={showExample}/>
+      <Example load={showExample} ready={ready}/>
       <section id="review" className="wrap section" aria-labelledby="review-title">
         <div className="label"><span>02</span> Developer preview</div>
         <div className="heading"><h2 id="review-title">Review a transaction</h2>
           <a className="text" href={docs+"17-payment-review.md"}>File format <Arrow out/></a></div>
         <p className="instructions">Use public examples only. Get the intended list from a separate source. Compare the full hash on an independent display and stop on any unresolved warning.</p>
         <noscript>Enable JavaScript to run the local comparison, or use the offline command-line reviewer.</noscript>
-        <Reviewer demo={demo}/>
+        <Reviewer demo={demo} ready={ready}/>
       </section>
       <section className="wrap section evidence" id="evidence" aria-labelledby="evidence-title">
         <div className="label"><span>03</span> Benchmarks</div>
