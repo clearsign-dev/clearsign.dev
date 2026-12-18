@@ -14,8 +14,8 @@ function Arrow({out=false}:{out?:boolean}) {
 function Logo() {
   return <a className="logo" href="#top">
     <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
-      <path d="M32.5 10.5A15.5 15.5 0 1 0 32.5 29.5" stroke="currentColor" strokeWidth="5.5"/>
-    <path d="M26 14.6a8 8 0 1 0 0 10.8M29 20h10" stroke="var(--blue)" strokeWidth="4.8"/>
+      <path d="M1 5H39L33 11H1ZM14 14H21V32L14 39Z" fill="currentColor"/>
+      <path d="M24 14H31V24L24 31Z" fill="var(--blue)"/>
     </svg>{product}
   </a>;
 }
@@ -84,8 +84,8 @@ function Example({load,ready}:{load:LoadExample;ready:boolean}) {
     <div className="wrap exhibit">
       <div className="example-title">
         <div className="label"><span>01</span> How it works</div>
-        <h2 id="method-title">Two records. <br/>One change.</h2>
-        <p>Start with four public payments. Change one field in a copy and run it through the reviewer.</p>
+        <h2 id="method-title">Spot the <br/>difference.</h2>
+        <p>Imagine your team approved four payments. We changed one detail in a copy. Choose what to change, then compare it with the list.</p>
         <div className="switch" role="group" aria-label="Choose a field to change">
           {(Object.keys(scenarios) as Scenario[]).map(key =>
             <button key={key} type="button" disabled={!ready} aria-pressed={key===selected}
@@ -93,9 +93,9 @@ function Example({load,ready}:{load:LoadExample;ready:boolean}) {
         </div>
       </div>
       <div className="annotation" aria-live="polite">
-        <div className="paper-header"><span>Payment 01 / 04</span><span>ENS · test copy</span></div>
+        <div className="paper-header"><span>Payment 01 / 04</span><span>Test copy</span></div>
         <div className="values">
-          <div><span>Payment list · {active.name.toLowerCase()}</span>{value(active.base)}</div>
+          <div><span>On the list · {active.name.toLowerCase()}</span>{value(active.base)}</div>
           <div><span>Proposed {active.name.toLowerCase()}</span>{value(active.display)}</div>
         </div>
         <div className="explain">
@@ -127,9 +127,9 @@ export default function Home() {
       <div className="stage">
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="intro">
-            <div className="label"><i/> Safe transaction review</div>
+            <div className="label"><i/> Crypto payment checks</div>
             <h1 id="hero-title">One digit can<br/>change who<br/>gets paid<span>.</span></h1>
-            <p>Check a Safe transaction against your payment list before you sign. Compare recipients, tokens and amounts in your browser.</p>
+            <p>Taldoko compares your team’s payment list with what your Safe wallet asks you to approve. Check the recipient, amount and token before you sign.</p>
             <div className="actions">
               <a href="#review" className="button primary" onClick={event => {
                 if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && demo.current) {
@@ -137,7 +137,7 @@ export default function Home() {
                   showExample("recipient");
                 }
               }}>Try an example <Arrow/></a>
-              <a className="text" href={repo+"/releases"}>Unsigned builds <Arrow out/></a>
+              <a className="text" href="#method">How it works <Arrow/></a>
             </div>
           </div>
           <Instrument/>
@@ -152,7 +152,19 @@ export default function Home() {
         <div className="label"><span>02</span> Developer preview</div>
         <div className="heading"><h2 id="review-title">Review a transaction</h2>
           <a className="text" href={docs+"17-payment-review.md"}>File format <Arrow out/></a></div>
-        <p className="instructions">Use public examples only. Get the intended list from a separate source. Compare the full hash on an independent display and stop on any unresolved warning.</p>
+        <p className="instructions">Use public examples only. Try <strong>Changed recipient</strong> to see where the money was meant to go and where the proposal points. No files or wallet needed.</p>
+        <details className="guide">
+          <summary>New to shared wallets?</summary>
+          <dl>
+            <dt>Safe</dt><dd>A crypto wallet that a team can share. It can require more than one person to approve a payment.</dd>
+            <dt>Payment list</dt><dd>Who the team agreed to pay, which token to use and how much to send. Ask finance for its own copy, separate from the proposal.</dd>
+            <dt>Token</dt><dd>The digital asset being sent. Check its full address. Two different assets can share the same name.</dd>
+            <dt>Proposal</dt><dd>The instructions waiting for approval. Check the entire address. One different digit can point to another destination.</dd>
+            <dt>Signature</dt><dd>Your wallet’s way of confirming approval. Taldoko can review a proposal, but it cannot sign or send a payment.</dd>
+            <dt>Hash</dt><dd>A fingerprint of the signing request. Compare every character with a trusted, independent display. A match alone cannot prove the payment is safe.</dd>
+            <dt>BLIND</dt><dd>The reviewer cannot fully explain what will happen. Stop and investigate, even if all the payments match.</dd>
+          </dl>
+        </details>
         <noscript>Enable JavaScript to run the local comparison, or use the offline command-line reviewer.</noscript>
         <Reviewer demo={demo} ready={ready}/>
       </section>
@@ -161,13 +173,13 @@ export default function Home() {
         <h2 id="evidence-title">What the tests covered</h2>
         <div className="metrics">
           <div><strong>10,851</strong>
-            <h3>Safe records replayed</h3>
-            <p>Hashes agreed across 27 networks. Confirmations selected the domain for 8,693 records. The remaining 2,158 relied on the service hash itself.</p>
+            <h3>Past transactions checked</h3>
+            <p>We recalculated signing hashes on 27 networks. Signatures helped identify the format for 8,693 records. For 2,158 we relied on the service’s own hash.</p>
             <a className="text" href={docs+"11-benchmarks.md"}>Historical sample <Arrow out/></a>
           </div>
           <div><strong>1,773</strong>
-            <h3>Records in payment scope</h3>
-            <p>The payment checker accepted 1,773 of those records and refused the other 9,078. The test reconstructed the lists from the records.</p>
+            <h3>Transactions we could compare</h3>
+            <p>Of those transactions, 1,773 fit the payment format. The other 9,078 were refused. The test lists came from the same records.</p>
             <a className="text" href={docs+"18-payment-benchmark.md#historical-coverage-across-27-networks"}>Coverage by network <Arrow out/></a>
           </div>
           <div><strong>8,756</strong>
@@ -185,7 +197,7 @@ export default function Home() {
         <div>
           <div className="label"><span>04</span> Developers</div>
           <h2>Use the engine</h2>
-          <p>Test the Rust library or embed it in a review workflow. The desktop downloads are older, unsigned evaluation builds. Use only public examples. The pilot form opens a public GitHub issue. Leave out contact details and transaction data.</p>
+          <p>Use the Rust library in a wallet or treasury tool. To try the pilot, open a public GitHub issue with the exercise you want to test. Leave out contact details, payment lists and transaction data.</p>
           <a className="button primary" href={pilot}>Pilot interest on GitHub <Arrow out/></a>
         </div>
         <div className="resources">
@@ -193,7 +205,7 @@ export default function Home() {
           <a href={docs+"16-embedding.md"}>Embedding guide <Arrow out/></a>
           <a href={docs+"10-what-is-supported.md"}>Supported formats <Arrow out/></a>
           <a href={docs+"03-verification-status.md"}>Verification status <Arrow out/></a>
-          <a href={repo+"/releases"}>Desktop downloads <Arrow out/></a>
+          <a href={repo+"/releases"}>Older unsigned builds <Arrow out/></a>
         </div>
       </section>
     </main>

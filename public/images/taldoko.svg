@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Taldoko</title>
+  <rect width="64" height="64" fill="#06080b" rx="13"/>
+  <g transform="translate(7 7) scale(1.25)">
+    <path d="M1 5H39L33 11H1ZM14 14H21V32L14 39Z" fill="#f5f8fc"/>
+    <path d="M24 14H31V24L24 31Z" fill="#74dfff"/>
+  </g>
+</svg>

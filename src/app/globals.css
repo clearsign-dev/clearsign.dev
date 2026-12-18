@@ -111,6 +111,16 @@ nav a:is(:hover,:focus-visible)::after {transform:scaleX(1)}
 .heading,.tabline,.field>div,.resources a {justify-content:space-between}
 .heading {gap:15px;flex-wrap:wrap}
 .instructions {max-width:47em;margin-top:18px}
+.guide {max-width:48em;border:none;padding:0;margin-top:6px}
+.guide summary {width:fit-content;color:var(--blue);font-weight:520;padding-block:10px}
+.guide summary:hover {color:var(--text)}
+.guide dl {display:grid;grid-template-columns:9em minmax(0,1fr);gap:14px 22px;margin:12px 0}
+.guide dt {font-weight:530}
+.guide dd {color:var(--soft);margin:0}
+@media(max-width:600px) {
+  .guide dl {display:block}
+  .guide dd {margin:3px 0 12px}
+}
 .metrics,.closing {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%}
 .metrics {margin:48px 0 44px}
 .metrics>div {display:flex;flex-direction:column;border-top:1px solid #3b4854;padding-top:19px}

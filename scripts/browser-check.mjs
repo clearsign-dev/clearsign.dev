@@ -18,6 +18,9 @@ try {
     for (const route of ["", "privacy/"]) {
       await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
       const expected = new URL(route,site).href;
+      assert.match(await page.title(),/\bTaldoko\b/);
+      assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute("content"), "Taldoko");
+      assert.doesNotMatch(await page.locator("body").innerText(), /ClearSign/i);
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), expected);
       assert.equal(await page.locator('meta[property="og:url"]').getAttribute("content"), expected);
       assert.equal(await page.locator('meta[property="og:title"]').getAttribute("content"), await page.title());
@@ -111,9 +114,18 @@ try {
     if (process.env.PREVIEW_DIR) await page.screenshot({path:process.env.PREVIEW_DIR+"/clearsign-"+width+".png"});
     const click = name=>page.getByRole("button",{name,exact:true}).click();
     const has = async text=>page.getByText(text,{exact:false}).first().waitFor();
+    assert.equal(await page.locator(".bar .logo").innerText(),"Taldoko");
+    await page.getByText("New to shared wallets?",{exact:true}).click();
+    await has("A crypto wallet that a team can share.");
+    await has("Taldoko can review a proposal, but it cannot sign");
+    await has("The reviewer cannot fully explain");
+    await overflow();
+    await page.getByText("New to shared wallets?",{exact:true}).click();
     await page.getByRole("link",{name:"Try an example"}).click();
     await has("1 difference found");
     await has("Payment 1 · recipient");
+    await has("Payment 1 lists a different recipient address.");
+    await has("Public example.");
     assert.deepEqual(await page.locator(".delta mark").allTextContents(),["6","7"]);
     await has("Stop. A critical or blind finding remains");
     await click("Show proposed payment 1 ↓");
@@ -132,7 +144,7 @@ try {
       const result = page.waitForEvent("download");
       await click("Save report as JSON ↓");
       const file=await result;
-      assert.equal(file.suggestedFilename(),"clearsign-review.json");
+      assert.equal(file.suggestedFilename(),"taldoko-review.json");
       const data=JSON.parse(await readFile(await file.path(),"utf8"));
       assert.equal(data.userHashCheck.status,status);
       assert.equal(data.userHashCheck.target,"candidate.hash");
@@ -171,7 +183,11 @@ try {
       await has("Stop. A critical or blind finding remains");
       await overflow();
     }
-    await click("Original batch");
+    await click("Compare with the original batch →");
+    await has("The fields match, but BLIND");
+    await has("Stop. A critical or blind finding remains");
+    assert.equal(await page.locator(".delta").count(),0);
+    assert.equal(await page.locator(".example-source button").count(),0);
     await has("No differences in the compared fields");
     await has("0xa2fd32d2dc43d5d94e48be271926631f70b7065cd778c6a5fe91af47684b9beb");
     assert.equal(await hash.inputValue(),"");
@@ -220,6 +236,7 @@ try {
     await click("Keep my inputs");
     assert.equal(await page.locator("#left").inputValue(),list);
     await has("No differences in the compared fields");
+    assert.equal(await page.locator(".example-source").count(),0);
     await click("Two versions");
     await click("Keep my inputs");
     assert.equal(await page.locator("#left").inputValue(),list);

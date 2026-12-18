@@ -1,8 +1,8 @@
 {
-  "name": "clearsign-website",
+  "name": "taldoko-website",
   "version": "0.1.0",
   "private": true,
-  "description": "The ClearSign website",
+  "description": "Check proposed Safe payments against a separate list in your browser.",
   "engines": {
     "node": ">=24"
   },

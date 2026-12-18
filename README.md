@@ -1,8 +1,12 @@
-# ClearSign website
+# Taldoko website
 
 [Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/clearsign) · [Downloads](https://github.com/clearsign-dev/clearsign/releases) · [Security reports](SECURITY.md)
 
-The site lets a reviewer compare an ordered payment list with a Safe transaction, compare two records or inspect one record. The Rust engine runs in WebAssembly in the browser. No wallet, account or signature is required.
+**Check who gets paid before you approve a crypto payment.** Taldoko compares the payments your team planned with the instructions in a shared Safe wallet. It highlights a different recipient, amount or token. It cannot move money.
+
+[Try the public example](https://clearsign-dev.github.io/clearsign.dev/#review). Choose **Changed recipient**. In the first payment, the address on the list ends in 6 and the proposed address ends in 7. Choose **Original batch** to see all four rows match. **BLIND** still means stop. The instructions alone cannot tell you what the contract will do.
+
+The comparison runs in your browser using Rust compiled to WebAssembly. You can also compare two records or inspect one. No account, wallet connection or signature is required. The project previously used the name ClearSign. Its existing addresses and versioned downloads keep the original spelling.
 
 **Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The desktop downloads have a separate release schedule and are unsigned evaluation builds.
 

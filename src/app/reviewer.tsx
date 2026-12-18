@@ -65,7 +65,26 @@ const comparisonMessage = {
   match: "Hashes match. All findings still apply.",
 };
 
-function Results({report}:{report:Report}) {
+// Expand only the payment fields named by the engine. Keep the complete values
+// and every warning below, even when there are no payment differences.
+function explanation({changes,payments,candidate,reference}: Report) {
+  const blind = [candidate,reference].some(record => record?.severity === "blind");
+  if (!changes) return blind ? "Part of this request could not be explained. Stop and ask for a separate review." : null;
+  if (!changes.length) return blind
+    ? "The fields match, but BLIND means part of the request is still unexplained. Do not sign."
+    : "The fields match. Check every warning and compare the full hash on an independent display.";
+  if (changes.length === 1 && payments) {
+    const field = /^Payment ([1-9][0-9]?) · (recipient|amount|token)$/.exec(changes[0].field);
+    if (field && Number(field[1]) <= payments.length) {
+      const part = field[2] === "recipient" ? "a different recipient address"
+        : field[2] === "amount" ? "a different amount" : "a different token address";
+      return "Payment " + field[1] + " lists " + part + ". Stop and check with the person who approved the list.";
+    }
+  }
+  return "The two records differ. Stop and check the changes against a separate trusted source.";
+}
+
+function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:string;showOriginal?:()=>void}) {
   const start = useRef<HTMLElement>(null);
   useEffect(()=>{
     start.current?.focus({preventScroll:true});
@@ -80,6 +99,7 @@ function Results({report}:{report:Report}) {
     if (comparison !== "not_entered") check.current?.scrollIntoView({block:"nearest",behavior:"instant"});
   },[comparison]);
   const qty = changes?.length ?? 0;
+  const guidance = explanation(report);
   const summary = qty ? qty + (qty===1?" difference found":" differences found") :
     changes ? "No differences in the compared fields" : "Transaction decoded";
   const exportReport = () => {
@@ -92,7 +112,7 @@ function Results({report}:{report:Report}) {
     };
     const url = URL.createObjectURL(new Blob([format({...report,userHashCheck})],{type:"application/json"}));
     const link = document.createElement("a");
-    link.download = "clearsign-review.json";
+    link.download = "taldoko-review.json";
     link.href = url;
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -102,12 +122,17 @@ function Results({report}:{report:Report}) {
     {payments && <p>Chain {String(report.chainId)} · {payments.length} transfer{payments.length===1?"":"s"} · Raw units</p>}
     <p className="caution">Evaluation only. { [reference,candidate].some(r=>r && ["critical","blind"].includes(r.severity)) ?
       "Stop. A critical or blind finding remains. Do not sign." : "A comparison cannot establish approval or contract behaviour."}</p>
+    {guidance && <p className="guidance">{guidance}</p>}
     {changes?.map((change,i)=><div key={i} className="delta">
       <b>{change.field}</b>
       {payments && <PaymentLink field={change.field} count={payments.length}/>}
       <div className="row"><span>Expected</span><Difference value={change.before} other={change.after}/></div>
       <div className="row"><span>Proposed</span><Difference value={change.after} other={change.before}/></div>
     </div>)}
+    {exampleNote && <div className="example-source">
+      <p><strong>Public example.</strong> {exampleNote}</p>
+      {showOriginal && <button type="button" className="text" onClick={showOriginal}>Compare with the original batch →</button>}
+    </div>}
     {payments && <details id="payment-rows"><summary>All proposed payments ({payments.length})</summary>{payments.map((row,i)=><div className="payment-row" tabIndex={-1} id={"payment-"+(i+1)} key={i}>
       <h4>Payment {i+1}</h4>{Object.entries(row).map(([label,value])=><div className="row" key={label}>
         <span>{label}</span><code>{value}</code></div>)}
@@ -212,9 +237,9 @@ export default function Reviewer({demo:trigger,ready}:{demo:Ref<(key: Scenario)=
     const sample:Input = key==="incident" ? {...empty,mode:"single",right:format(bybit)}
       : key==="pair" ? {...empty,mode:"pair",version:"3",left:format(safe),right:format(proposal("recipient"))}
       : {...empty,left:format(plan),right:format(key==="original" ? safe : proposal(key))};
-    replace(sample,key==="incident" ? "Public Bybit Safe record, 21 February 2025. Inspect the delegatecall." :
-      key==="original" ? "Public ENS batch, nonce 250. The example list was reconstructed from this record." :
-      "Test copy of ENS batch 250. " + scenarios[key==="pair" ? "recipient" : key].note + " The copy omits the original hash. The real transaction was unchanged.");
+    replace(sample,key==="incident" ? "Bybit Safe, 21 February 2025. Look for DELEGATECALL. This lets other code act with the wallet’s permissions." :
+      key==="original" ? "ENS batch 250. We built the list from this same record to demonstrate a match." :
+      "Test copy of ENS batch 250. " + scenarios[key==="pair" ? "recipient" : key].note + " The copy omits the original hash. The actual transaction is unchanged.");
     void run(sample);
   }
   useImperativeHandle(trigger,()=>(key: Scenario)=>example(key));
@@ -268,7 +293,7 @@ export default function Reviewer({demo:trigger,ready}:{demo:Ref<(key: Scenario)=
       <button key={mode} aria-pressed={mode===data.mode} onClick={()=>changeMode(mode)}>{modes[mode]}</button>)}</div>
       <button className="clear" onClick={()=>replace({...empty,mode:data.mode})}>Clear</button></div>
     <div className="inner">
-      <p>{data.mode==="list" ? "Safe v1.3.0+ · 1–32 ERC-20 transfers · Zero gas and refund fields. Use a list from a separate source." :
+      <p>{data.mode==="list" ? "Use a separate payment list. Safe v1.3.0+ · 1–32 ERC-20 transfers · Zero gas and refund fields." :
         "Use one Safe Transaction Service record per file. Confirm the chain and domain independently."}</p>
       <div className="samples"><span>{ready ? "Examples" : "Waiting for JavaScript…"}</span>
         <button onClick={()=>example("recipient")}>Changed recipient</button>
@@ -312,7 +337,8 @@ export default function Reviewer({demo:trigger,ready}:{demo:Ref<(key: Scenario)=
       <div className="submit"><button className="button primary compact" disabled={busy||pending.left||pending.right||rejected} onClick={()=>run(data)}>
         {busy?"Checking…":data.mode==="single"?"Review transaction":"Compare files"} →</button>
         <small>Use public test data only. Never enter keys or recovery phrases.</small></div>
-      <div aria-live="polite">{report && <Results key={report.id} report={report.value}/>}</div>
+      <div aria-live="polite">{report && <Results key={report.id} report={report.value} exampleNote={note}
+        showOriginal={note && report.value.payments && report.value.changes?.length ? ()=>example("original") : undefined}/>}</div>
     </div>
   </fieldset>;
 }

@@ -1,6 +1,6 @@
 # Artwork
 
-The two concentric arcs in the [site mark](../public/images/clearsign.svg) share a reference line. The three rings in the opening animation represent a payment list, a proposal and the plane where the two are compared. The illustration never receives reviewer inputs or signals that a transaction is safe.
+The [Taldoko mark](../public/images/taldoko.svg) is the same shape as the site icon. The old icon URL also serves this mark so bookmarked links continue to work. The three rings in the opening animation represent a payment list, a proposal and the plane where the two are compared. The illustration never receives reviewer inputs or signals that a transaction is safe.
 
 ## Source
 

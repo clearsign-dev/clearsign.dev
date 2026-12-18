@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <title>ClearSign</title>
+  <title>Taldoko</title>
   <rect width="64" height="64" fill="#06080b" rx="13"/>
   <g transform="translate(7 7) scale(1.25)">
-    <path d="M32.5 10.5A15.5 15.5 0 1 0 32.5 29.5" stroke="#f5f8fc" stroke-width="5.5"/>
-    <path d="M26 14.6a8 8 0 1 0 0 10.8M29 20h10" stroke="#74dfff" stroke-width="4.8"/>
+    <path d="M1 5H39L33 11H1ZM14 14H21V32L14 39Z" fill="#f5f8fc"/>
+    <path d="M24 14H31V24L24 31Z" fill="#74dfff"/>
   </g>
 </svg>

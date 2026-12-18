@@ -4,8 +4,8 @@ import { pageMetadata } from "./site-metadata";
 
 export const metadata = pageMetadata(
   "",
-  product + " — Safe transaction review",
-  "Compare Safe transactions with an independent payment list. Inspect recipients, amounts and the full signing hash locally.",
+  product + " — Check who gets paid",
+  "Compare a proposed crypto payment with the list your team approved. Check addresses, amounts and tokens in a Safe wallet without connecting it.",
 );
 
 export default Home;
