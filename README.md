@@ -1,16 +1,18 @@
 # Taldoko website
 
-[Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/taldoko) · [Downloads](https://github.com/clearsign-dev/taldoko/releases) · [Security reports](SECURITY.md)
+[Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/taldoko) · [Older unsigned builds](https://github.com/clearsign-dev/taldoko/releases) · [Security reports](SECURITY.md)
 
-**Check who gets paid before you approve a crypto payment.** Taldoko compares the payments your team planned with the instructions in a shared Safe wallet. It highlights a different recipient, amount or token. It cannot move money.
+**Check who gets paid before you approve a crypto payment.** Taldoko compares the payments your team planned with the instructions in a shared Safe wallet. It highlights a change to the recipient address, amount or token. It cannot move money.
 
 [Try the public example](https://clearsign-dev.github.io/clearsign.dev/#review). Choose **Changed recipient**. In the first payment, the address on the list ends in 6 and the proposed address ends in 7. Choose **Original batch** to see all four rows match. **BLIND** still means stop. The instructions alone cannot tell you what the contract will do.
 
 The comparison runs in your browser using Rust compiled to WebAssembly. You can also compare two records or inspect one. No account, wallet connection or signature is required. The project previously used the name ClearSign. The GitHub Pages address and historical downloads keep their original spelling.
 
-**Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The desktop downloads have a separate release schedule and are unsigned evaluation builds.
+**Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The older desktop downloads are unsigned and predate payment comparison.
 
 [Watch the 33.5-second example](https://clearsign-dev.github.io/clearsign.dev/demo/) with English captions or read the transcript. The video is served from this site. The reviewer does not load it.
+
+[Request a public exercise](https://github.com/clearsign-dev/taldoko/issues/new?template=pilot-interest.yml) for a reply on GitHub. Your username and request will be public. Choose only the exercise. Leave out personal details and payment records. You can run the example above without opening an issue.
 
 ## Saved reports
 

@@ -134,7 +134,7 @@ export default function Home() {
           <div className="intro">
             <div className="label"><i/> Crypto payment checks</div>
             <h1 id="hero-title">One digit can<br/>change who<br/>gets paid<span>.</span></h1>
-            <p>Taldoko compares your team’s payment list with a request in Safe, a shared crypto wallet. Check each address, amount and token before you sign.</p>
+            <p>Taldoko compares your team’s payment list with a request in Safe, a shared crypto wallet. Check each address, amount and token. Use public examples only.</p>
             <div className="actions">
               <a href="#review" className="button primary" onClick={event => {
                 if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && demo.current) {
@@ -157,7 +157,7 @@ export default function Home() {
         <div className="label"><span>02</span> Developer preview</div>
         <div className="heading"><h2 id="review-title">Review a transaction</h2>
           <a className="text" href={docs+"17-payment-review.md"}>File format <Arrow out/></a></div>
-        <p className="instructions">Use public examples only. We built a payment list from a public proposal, then changed one address in a copy. Try <strong>Changed recipient</strong> to compare them. No files or wallet needed.</p>
+        <p className="instructions">Use public examples only. We built a payment list from a public proposal, then changed one address in a copy. Try <strong>Changed recipient</strong> to compare them. No files or wallet needed. <strong>BLIND means stop, even when the rows match.</strong></p>
         <details className="guide">
           <summary>New to shared wallets?</summary>
           <dl>
@@ -202,8 +202,8 @@ export default function Home() {
         <div>
           <div className="label"><span>04</span> Developers</div>
           <h2>Use the engine</h2>
-          <p>Use the Rust library in a wallet or treasury tool. To try the pilot, open a public GitHub issue with the exercise you want to test. Leave out contact details, payment lists and transaction data.</p>
-          <a className="button primary" href={pilot}>Pilot interest on GitHub <Arrow out/></a>
+          <p>Use the Rust library in a wallet or treasury tool. For help with an example, request a public reply on GitHub. Your username will be visible. Leave out contact details and payment records.</p>
+          <a className="button primary" href={pilot}>Request a public exercise <Arrow out/></a>
         </div>
         <div className="resources">
           <Link href="/demo/" prefetch={false}>Watch the demo <Arrow/></Link>
@@ -211,7 +211,7 @@ export default function Home() {
           <a href={docs+"16-embedding.md"}>Embedding guide <Arrow out/></a>
           <a href={docs+"10-what-is-supported.md"}>Supported formats <Arrow out/></a>
           <a href={docs+"03-verification-status.md"}>Verification status <Arrow out/></a>
-          <a href={repo+"/releases"}>Older unsigned builds <Arrow out/></a>
+          <a href={repo+"/releases"}>Older builds · unsigned · no payment comparison <Arrow out/></a>
         </div>
       </section>
     </main>

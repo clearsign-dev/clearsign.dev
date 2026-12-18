@@ -19,6 +19,18 @@ try {
     for (const route of ["", "privacy/", "demo/"]) {
       await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
       const expected = new URL(route,site).href;
+      if (route === "") {
+        const repo = "https://github.com/clearsign-dev/taldoko";
+        assert.match(await page.locator(".intro").innerText(), /Use public examples only\./);
+        assert.match(await page.locator("#review .instructions").innerText(), /BLIND means stop, even when the rows match\./);
+        assert.match(await page.locator("#method .explain").innerText(), /Same amount, different address\./);
+        assert.equal(await page.getByRole("link", {name:"Request a public exercise"}).getAttribute("href"),
+          repo + "/issues/new?template=pilot-interest.yml");
+        assert.equal(await page.getByRole("link", {name:"Report a vulnerability"}).getAttribute("href"),
+          repo + "/security/advisories/new");
+        assert.equal(await page.getByRole("link", {name:/Older builds .* unsigned .* no payment comparison/}).getAttribute("href"),
+          repo + "/releases");
+      }
       if (route === "privacy/") {
         // Keep inline links recognizable without color, hover or JavaScript.
         const links = page.locator("main p a");
