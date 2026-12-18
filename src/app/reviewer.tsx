@@ -14,8 +14,9 @@ const modes = {list:"Payment list",pair:"Two Safe records",single:"Single record
 
 
 function RecordDetails({data,label}:{data:Review;label:string}) {
+  const domain = data.domain === "v1.1.x" ? "v1.1.x or v1.2.0" : data.domain;
   return <div className="record">
-    <div className="flags"><b>{label}</b><code>{data.domain}</code><strong>{data.severity.toUpperCase()}</strong></div>
+    <div className="flags"><b>{label}</b><code>{domain}</code><strong>{data.severity.toUpperCase()}</strong></div>
     {!data.chainBound && <p className="caution">This domain omits the chain ID. A signature could be replayed on another chain.</p>}
     <div className="digest">Safe transaction hash<code>{data.hash}</code></div>
     <p>{data.hashConfirmed ? "Matches the hash supplied in this file." : "No hash supplied. Calculated using the selected domain."}</p>
@@ -286,7 +287,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
       {data.mode!=="list" && <div className="settings">
         <label>Chain ID<input inputMode="numeric" value={data.chain} onChange={e=>edit({chain:e.target.value})}/></label>
         <label>Safe domain<select value={data.version} onChange={e=>edit({version:e.target.value})}>
-          <option value="0">From claimed hash</option><option value="3">v1.3.0+</option><option value="1">v1.1.x / v1.2.0</option></select></label>
+          <option value="0">From claimed hash</option><option value="3">v1.3.0+</option><option value="1">v1.1.x or v1.2.0</option></select></label>
       </div>}
       <div className="fields">
         {data.mode!=="single" && field("left",data.mode==="list"?"Payment list":"Reference record")}
