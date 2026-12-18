@@ -178,6 +178,12 @@ try {
     if (process.env.PREVIEW_DIR) await page.screenshot({path:process.env.PREVIEW_DIR+"/clearsign-"+width+".png"});
     const click = name=>page.getByRole("button",{name,exact:true}).click();
     const has = async text=>page.getByText(text,{exact:false}).first().waitFor();
+    const checkStop = async () => {
+      const heading=page.getByRole("heading",{level:3,name:/^Do not sign\./});
+      assert.equal(await heading.getAttribute("id"),"differences");
+      assert.equal(await heading.locator(":scope > :first-child").innerText(),"Do not sign.");
+      assert.ok(await page.getByRole("article",{name:/^Do not sign\./}).isVisible());
+    };
     assert.equal(await page.locator(".bar .logo").innerText(),"Taldoko");
     await page.getByText("New to shared wallets?",{exact:true}).click();
     await has("A crypto wallet that a team can share.");
@@ -192,7 +198,8 @@ try {
     await has("Payment 1 lists a different recipient address.");
     await has("Public example.");
     assert.deepEqual(await page.locator(".delta mark").allTextContents(),["6","7"]);
-    await has("Stop. A critical or blind finding remains");
+    await has("A critical or blind finding remains.");
+    await checkStop();
     await click("Show proposed payment 1 ↓");
     assert.equal(await page.evaluate(()=>document.activeElement?.id),"payment-1");
     assert.equal(await page.locator(".payment-row").count(),4);
@@ -233,6 +240,8 @@ try {
     await hash.fill(await page.locator(".digest code").first().innerText());
     await has("Hashes match.");
     const matched=await save("match");
+    assert.match(matched.userHashCheck.message,/Do not sign/);
+    await checkStop();
     assert.deepEqual(mismatch.candidate,matched.candidate);
     assert.notDeepEqual(mismatch.userHashCheck,matched.userHashCheck);
     for (const field of ["Amount","Token","Recipient"]) {
@@ -245,12 +254,14 @@ try {
       assert.deepEqual(actual.map(v=>v.toLowerCase()),values.map(v=>v.toLowerCase()));
       assert.equal((await page.locator(".delta mark").allTextContents()).length,2);
       assert.equal(await hash.inputValue(),"");
-      await has("Stop. A critical or blind finding remains");
+      await has("A critical or blind finding remains.");
+      await checkStop();
       await overflow();
     }
     await click("Compare with the original batch →");
-    await has("The fields match, but BLIND");
-    await has("Stop. A critical or blind finding remains");
+    await has("BLIND means Taldoko cannot confirm what the code will do");
+    await has("A critical or blind finding remains.");
+    await checkStop();
     assert.equal(await page.locator(".delta").count(),0);
     assert.equal(await page.locator(".example-source button").count(),0);
     await has("No differences in the compared fields");
@@ -326,6 +337,7 @@ try {
     await click("Two versions");
     await click("Replace inputs");
     await has("Reference transaction");
+    await checkStop();
     await has("differences found");
     await page.getByLabel("Chain ID").fill("18446744073709551616");
     await click("Compare files →");
@@ -333,6 +345,7 @@ try {
     await click("Bybit incident");
     await click("Replace inputs");
     await has("SAFE_DELEGATECALL");
+    await checkStop();
     assert.equal(await page.locator(".record .flags code").innerText(), "v1.1.x or v1.2.0");
     await has("SIGNATURE_NOT_CHAIN_BOUND");
     await has("could be reused on another network");
@@ -346,6 +359,37 @@ try {
     await click("Switch and clear");
     assert.equal(await page.locator("#right").inputValue(),"");
     assert.equal(await page.locator("#left").inputValue(),"");
+
+    // A plain transfer has no blind finding. Test the independent reasons
+    // to stop and make sure the warning clears with the corresponding input.
+    const payment=JSON.parse(proposal);
+    delete payment.safeTxHash;
+    const direct={...payment,to:"0x0000000000000000000000000000000000000001",operation:0,value:"1",data:"0x"};
+    await click("Two Safe records");
+    await page.getByLabel("Safe domain").selectOption("3");
+    await page.locator("#left").fill(JSON.stringify(direct));
+    await page.locator("#right").fill(JSON.stringify(direct));
+    await compare.click();
+    await has("No differences in the compared fields");
+    assert.deepEqual(await page.locator(".flags strong").allTextContents(),["CLEAR","CLEAR"]);
+    assert.equal(await page.locator("#differences .stop").count(),0);
+    for (const value of ["0x12","0x"+"0".repeat(64)]) {
+      await hash.fill(value);
+      await checkStop();
+    }
+    await hash.fill(await page.locator(".digest code").first().innerText());
+    await has("Hashes match. All findings still apply.");
+    assert.equal(await page.locator("#differences .stop").count(),0);
+    await page.locator("#left").fill(JSON.stringify({...direct,value:"2"}));
+    await compare.click();
+    await has("1 difference found");
+    assert.deepEqual(await page.locator(".flags strong").allTextContents(),["CLEAR","CLEAR"]);
+    await checkStop();
+    await page.locator("#left").fill(JSON.stringify(payment));
+    await compare.click();
+    await has("A critical or blind finding remains.");
+    assert.deepEqual(await page.locator(".flags strong").allTextContents(),["CLEAR","BLIND"]);
+    await checkStop();
     assert.deepEqual(errors,[]);
     // WebKit may expose the local Blob download through the request hook.
     assert.deepEqual(requests.slice(count).filter(([url])=>!url.startsWith("blob:")),[]);

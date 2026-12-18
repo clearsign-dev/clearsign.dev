@@ -115,6 +115,34 @@ try {
     return el.matches(":focus-visible") && style.outlineStyle!=="none" && parseFloat(style.outlineWidth)>0;
   })) fail("No visible keyboard focus on the summary");
 
+  const stopInView = async () => {
+    const rect=await page.locator("#differences .stop").boundingBox();
+    const {width,height}=page.viewportSize();
+    assert.ok(rect && rect.x>=0 && rect.y>=0 && rect.width>0 && rect.height>0 &&
+      rect.x+rect.width<=width+1 && rect.y+rect.height<=height+1,
+      "Do not sign must be visible before the summary at "+width+" × "+height);
+  };
+  await stopInView();
+  // Simulate enlarged text without changing the available space.
+  const larger=await page.addStyleTag({content:".report h3{font-size:54px}.report p{font-size:30px}"});
+  for (const [width,height] of [[320,480],[280,568],[568,220],[320,180]]) {
+    await page.setViewportSize({width,height});
+    for (const sample of ["Original batch","Changed recipient"]) {
+      await button(sample).press("Enter");
+      await page.waitForFunction(original=>
+        document.activeElement===document.querySelector(".report") &&
+        document.querySelector("#differences .summary")?.textContent===
+          (original?"No differences in the compared fields":"1 difference found"),
+        sample==="Original batch");
+      await stopInView();
+    }
+    await page.locator(".trace").press("Enter");
+    await page.locator(".payment-row a").first().press("Enter");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"differences");
+    await stopInView();
+  }
+  await larger.evaluate(el=>el.remove());
+
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     await page.evaluate(async()=>{

@@ -63,7 +63,7 @@ function PaymentLink({field,count}:{field:string;count:number}) {
 const comparisonMessage = {
   not_entered: "No independent hash entered.",
   invalid: "Enter the entire 32-byte hash.",
-  mismatch: "Hash mismatch. Stop and investigate.",
+  mismatch: "Hash mismatch. Do not sign. Check the source of both hashes.",
   match: "Hashes match. All findings still apply.",
 };
 
@@ -73,7 +73,7 @@ function explanation({changes,payments,candidate,reference}: Report) {
   const blind = [candidate,reference].some(record => record?.severity === "blind");
   if (!changes) return blind ? "Part of this request could not be explained. Stop and ask for a separate review." : null;
   if (!changes.length) return blind
-    ? "The fields match, but BLIND means part of the request is still unexplained. Do not sign."
+    ? "BLIND means Taldoko cannot confirm what the code will do, even though the fields match."
     : "The fields match. Check every warning and compare the full hash on an independent display.";
   if (changes.length === 1 && payments) {
     const field = /^Payment ([1-9][0-9]?) · (recipient|amount|token)$/.exec(changes[0].field);
@@ -101,6 +101,10 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
     if (comparison !== "not_entered") check.current?.scrollIntoView({block:"nearest",behavior:"instant"});
   },[comparison]);
   const qty = changes?.length ?? 0;
+  const unresolved = [reference,candidate].some(r=>r && ["critical","blind"].includes(r.severity));
+  const stop = unresolved || qty>0 || comparison==="mismatch" || comparison==="invalid";
+  const hashMessage = comparison==="match" && stop ?
+    "Hashes match. Do not sign. The other findings still apply." : comparisonMessage[comparison];
   const guidance = explanation(report);
   const summary = qty ? qty + (qty===1?" difference found":" differences found") :
     changes ? "No differences in the compared fields" : "Transaction decoded";
@@ -109,7 +113,7 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
     const userHashCheck = {
       target: "candidate.hash",
       status: comparison,
-      message: comparisonMessage[comparison],
+      message: hashMessage,
       limitation: "Manual comparison only. Source unverified. This report does not authorize signing.",
     };
     const url = URL.createObjectURL(new Blob([format({...report,userHashCheck})],{type:"application/json"}));
@@ -119,11 +123,14 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   };
-  return <article className="report" ref={start} tabIndex={-1} aria-label="Review results">
-    <h3 id="differences" tabIndex={-1} className={qty ? "caution" : ""}>{summary}</h3>
+  return <article className="report" ref={start} tabIndex={-1} aria-labelledby="differences">
+    <h3 id="differences" tabIndex={-1}>
+      {stop && <span className="stop">Do not sign.</span>}
+      <span className="summary">{summary}</span>
+    </h3>
     {payments && <p>Chain {String(report.chainId)} · {payments.length} transfer{payments.length===1?"":"s"} · Raw units</p>}
-    <p className="caution">Evaluation only. { [reference,candidate].some(r=>r && ["critical","blind"].includes(r.severity)) ?
-      "Stop. A critical or blind finding remains. Do not sign." : "A comparison cannot establish approval or contract behaviour."}</p>
+    <p className="caution">Evaluation only. {unresolved ?
+      "A critical or blind finding remains." : "A comparison cannot establish approval or contract behaviour."}</p>
     {guidance && <p className="guidance">{guidance}</p>}
     {changes?.map((change,i)=><div key={i} className="delta">
       <b>{change.field}</b>
@@ -140,7 +147,9 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
         <span>{label}</span><code>{value}</code></div>)}
       <a href="#differences" className="text" onClick={event => {
         event.preventDefault();
-        document.getElementById("differences")?.focus();
+        const heading = document.getElementById("differences");
+        heading?.focus({preventScroll:true});
+        heading?.scrollIntoView({block:"start",behavior:"instant"});
       }}>Back to summary ↑</a></div>)}</details>}
     <RecordDetails data={candidate} label="Proposed transaction"/>
     {reference && <RecordDetails data={reference} label="Reference transaction"/>}
@@ -149,7 +158,7 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
       <p id="hash-format">Enter 0x followed by 64 hex digits.</p>
       <input id="display-hash" type="text" spellCheck={false} value={hash} autoComplete="off" autoCorrect="off" autoCapitalize="none"
         aria-describedby="hash-format hash-status" onChange={e=>setHash(e.target.value)}/>
-      <p role="status" id="hash-status" className={hash ? "caution" : ""}>{comparisonMessage[comparison]}</p>
+      <p role="status" id="hash-status" className={hash ? "caution" : ""}>{hashMessage}</p>
     </div>
     <p className="export-note">The report includes this comparison result. It omits the text you enter above.</p>
     <button className="button compact" onClick={exportReport}>Save report as JSON ↓</button>
