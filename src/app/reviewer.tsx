@@ -286,7 +286,7 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
       {data.mode!=="list" && <div className="settings">
         <label>Chain ID<input inputMode="numeric" value={data.chain} onChange={e=>edit({chain:e.target.value})}/></label>
         <label>Safe domain<select value={data.version} onChange={e=>edit({version:e.target.value})}>
-          <option value="0">From claimed hash</option><option value="3">v1.3.0+</option><option value="1">v1.1.x</option></select></label>
+          <option value="0">From claimed hash</option><option value="3">v1.3.0+</option><option value="1">v1.1.x / v1.2.0</option></select></label>
       </div>}
       <div className="fields">
         {data.mode!=="single" && field("left",data.mode==="list"?"Payment list":"Reference record")}

@@ -52,12 +52,17 @@ async function load() {
 }
 
 export async function review({mode,left,right,chain,version}:Input):Promise<Report> {
+  if (mode !== "single" && mode !== "pair" && mode !== "list") throw Error("Choose a supported review mode.");
   if (!right.trim() || (mode !== "single" && !left.trim())) throw Error("Add the required JSON files or paste their contents.");
-  if (mode !== "list" && (!/^[1-9][0-9]{0,19}$/.test(chain) || BigInt(chain) > BigInt("18446744073709551615"))) {
+  if (mode !== "list" && (typeof chain !== "string" || !/^[1-9][0-9]{0,19}$/.test(chain) || BigInt(chain) > BigInt("18446744073709551615"))) {
     throw Error("Enter a positive chain ID within the 64-bit range.");
   }
   const id = mode === "list" ? BigInt(0) : BigInt(chain);
-  const domain = Number(version);
+  // Validate the source value before Number or Wasm can coerce it to another domain.
+  if (mode !== "list" && version !== "0" && version !== "1" && version !== "3") {
+    throw Error("Choose a supported Safe domain.");
+  }
+  const domain = mode === "list" ? 0 : Number(version);
   const compiled = await load();
   const engine = new WebAssembly.Instance(compiled).exports as unknown as Engine;
   const buffers: [number,number][] = [];
