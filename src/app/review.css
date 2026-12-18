@@ -1,5 +1,6 @@
 .work {min-inline-size:0;margin:0;padding:0;border:1px solid #29303a;background:var(--panel);border-radius:9px;margin-top:36px}
 .work:disabled .file,.work:disabled .file input {cursor:progress}
+.tabline,.modes,.samples,.submit,.field>div,.flags,.settings {display:flex;align-items:center}
 .tabline,.inner {padding:0 clamp(16px,2.5vw,36px)}
 .tabline {border-bottom:1px solid var(--line);gap:14px}
 .modes,.samples,.settings {gap:26px}
@@ -20,7 +21,7 @@ p.caption {color:#c0edf9;background:#0c2029;border-left:2px solid var(--blue);pa
 .field>div {margin-bottom:10px}
 .file {position:relative;font-size:14px;cursor:pointer}
 .file input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-textarea,select,input[type=text],input[inputmode] {width:100%;display:block;background:#070a0e;border:1px solid #2d3540;border-radius:7px;padding:12px 14px;font:14px/1.55 var(--mono)}
+textarea,select,input[type=text],input[inputmode] {width:100%;display:block;background:#070a0e;border:1px solid #657688;border-radius:7px;padding:12px 14px;font:14px/1.55 var(--mono)}
 textarea {min-height:155px;resize:vertical;font-size:13px;overflow-wrap:anywhere;color:#d4deea}
 textarea::placeholder,input::placeholder {color:#8995a4;opacity:1}
 .settings {margin-bottom:22px}
@@ -42,6 +43,7 @@ small {font-size:14px}
 mark {color:#fff4e5;background:#713608;border-radius:2px;font-weight:700}
 .report {scroll-margin-top:20px}
 .verification {scroll-margin-block:16px}
+.verification #hash-format {margin-block:4px 0;font-size:14px}
 .verification #hash-status {margin-bottom:0}
 .report .export-note {color:#b9c8d9;font-size:14px}
 .error {scroll-margin-block:16px}
@@ -59,10 +61,14 @@ details h4 {margin-top:20px}
 
 .trace,.payment-row .text {font-size:14px;color:var(--blue);margin-left:18px;min-height:36px}
 .trace:hover,.payment-row .text:hover {color:white;text-decoration:underline;text-underline-offset:4px}
-.payment-row {margin:12px 0 0;padding:14px;border-inline-start:2px solid var(--line)}
+.payment-row {scroll-margin-block:12px;margin:12px 0 0;padding:14px;border-inline-start:2px solid var(--line)}
 .payment-row h4 {margin-top:0}
 .payment-row:focus,.payment-row:focus-within {background:#0b222c;border-color:var(--blue);outline:none}
 .payment-row .text {margin:10px 0 0}
+@media (forced-colors:active) {
+  .modes button[aria-pressed=true] {text-decoration:underline 2px;text-underline-offset:4px}
+  .payment-row:focus {outline:2px solid Highlight;outline-offset:1px}
+}
 .report details summary {min-height:27px}
 @media(max-width:730px) {
   .work {margin-top:22px}

@@ -71,11 +71,43 @@ try {
   assert.equal(await button("Single record").getAttribute("aria-pressed"),"true");
   assert.equal(await page.locator("#right").inputValue(),"");
 
+  // A native select can crop its text without producing page overflow.
+  // Include the longest option, the arrow and the control's own padding.
+  for (const width of [280,320,390,414,730,731]) {
+    await page.setViewportSize({width,height:568});
+    assert.ok(await page.locator(".settings select").evaluate(select=>{
+      const style=getComputedStyle(select);
+      const canvas=document.createElement("canvas").getContext("2d");
+      canvas.font=style.font;
+      const widest=Math.max(...Array.from(select.options,o=>canvas.measureText(o.label).width));
+      return select.clientWidth >= widest+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+24;
+    }),"Safe domain options fit at "+width);
+  }
+  await page.setViewportSize({width:390,height:844});
   await button("Token").press("Space");
   await page.getByRole("button",{name:"Run this comparison"}).press("Enter");
   await page.getByText("Payment 1 · token",{exact:true}).waitFor();
+  // At 400% zoom a 1280 × 720 window has just 180 CSS pixels of height.
+  await page.setViewportSize({width:320,height:180});
+  if (engine==="chromium") await page.emulateMedia({forcedColors:"active"});
   await page.locator(".trace").press("Enter");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"payment-1");
+  assert.ok(await page.locator("#payment-1 h4").evaluate(heading=>{
+    const rect=heading.getBoundingClientRect();
+    return rect.top>=0 && rect.bottom<=innerHeight;
+  }),"The jump keeps the payment number visible");
+  if (engine==="chromium") {
+    for (const group of [".modes",".switch"]) {
+      assert.ok(await page.locator(group+" [aria-pressed=true]").evaluate(el=>
+        getComputedStyle(el).textDecorationLine.includes("underline")),"Selection at high contrast in "+group);
+    }
+    assert.ok(await page.locator("#payment-1").evaluate(el=>getComputedStyle(el).outlineStyle!=="none"));
+    await page.emulateMedia({forcedColors:"none"});
+  }
+  const hash=page.locator(".verification input");
+  assert.equal(await hash.getAttribute("aria-describedby"),"hash-format hash-status");
+  assert.match(await page.locator("#hash-format").innerText(),/0x followed by 64 hex digits/);
+  await page.setViewportSize({width:390,height:844});
   await page.locator(".payment-row a").first().press("Enter");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"differences");
   if (!await page.locator("#differences").evaluate(el=>{
@@ -95,7 +127,7 @@ try {
       const rect=s=>document.querySelector(s).getBoundingClientRect();
       if (document.documentElement.scrollWidth > innerWidth+1) checks.push("document overflow");
       // Header and call to action text must remain fully visible at every breakpoint.
-      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.values code,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,.closing .button,footer a")) {
+      for (const e of document.querySelectorAll("h1,h2,h3,.logo,.bar .button,nav a,.actions a,.motion,.menu-toggle,.switch button,.modes button,.values code,.delta code,.payment-row code,.digest code,.flags,textarea,.verification input,#hash-format,.closing .button,footer a")) {
         const r=e.getBoundingClientRect();
         if (!r.width) continue;
         // A rotated arrow can paint outside the anchor's content box. Check
