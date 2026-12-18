@@ -44,6 +44,7 @@ jobs:
           test -f out/index.html
           test -f out/privacy/index.html
           test -f out/404.html
+          cmp node_modules/geist/LICENSE.txt out/geist-LICENSE.txt
           cmp public/reviewer.wasm out/reviewer.wasm
           cmp public/reviewer-sha256.txt out/reviewer-sha256.txt
           (cd out && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)

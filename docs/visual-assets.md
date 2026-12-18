@@ -25,3 +25,7 @@ Different Blender, hardware and encoder versions can produce different pixels. T
 * The site chooses a single muted video for the visible size. High-density phones can use the 1408-pixel version. Only larger panels select the 2304-pixel film. The 3840-pixel still covers high-density desktop layouts.
 * The video pauses outside the viewport or on a hidden tab. A manual pause persists while the page is open. Reduced motion and supported data-saver preferences begin with the still. The user can opt in.
 * The share card combines the same still, the site mark and Geist text. There are no third-party media requests. The older conceptual `aperture.webp` was generated with OpenAI ImageGen for the previous layout and is unused here.
+
+## Type
+
+The static export includes Geist Sans and Geist Mono. Keep the [font notice](../public/geist-LICENSE.txt) with the fonts when copying the site. The build checks the exported notice against the installed `geist` package.

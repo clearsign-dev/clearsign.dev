@@ -57,4 +57,4 @@ From a second terminal, run `node scripts/browser-check.mjs` and `node scripts/l
 
 Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.
 
-Licensed under MIT OR Apache-2.0.
+The source is licensed under MIT OR Apache-2.0. The site serves Geist Sans and Geist Mono locally under the [SIL Open Font License](public/geist-LICENSE.txt).
