@@ -26,6 +26,43 @@ try {
     }
     await context.close();
   }
+  // Static HTML can receive clicks long before the reviewer loads. A file
+  // selected then used to stay in the native picker without reaching the form.
+  {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    let release;
+    const scripts = new Promise(resolve => { release = resolve; });
+    await page.route("**/*", async route => {
+      if (route.request().resourceType() === "script") await scripts;
+      await route.continue();
+    });
+    const input = page.getByLabel("Open Payment list", {exact:true});
+    const example = page.getByRole("button", {name:"Original batch", exact:true});
+    const run = page.getByRole("button", {name:"Run this comparison", exact:true});
+    try {
+      await page.goto(base + "#review", {waitUntil:"commit"});
+      await input.waitFor({state:"attached"});
+      for (const control of [input, page.locator("#left"), example, run]) {
+        assert.ok(await control.isDisabled(), "early interaction before scripts load");
+      }
+      assert.equal(await page.locator(".work :enabled").count(), 0);
+    } finally {
+      release();
+    }
+    await page.locator('.work[aria-busy="false"]').waitFor();
+    assert.ok(await run.isEnabled());
+    assert.ok(await example.isEnabled());
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), input.click()]);
+    const sample = '{"example":"public fixture"}';
+    await chooser.setFiles({name:"list.json", mimeType:"application/json", buffer:Buffer.from(sample)});
+    await page.waitForFunction(expected => document.getElementById("left").value === expected, sample);
+    await page.getByRole("button", {name:"Clear",exact:true}).click();
+    await example.click();
+    await page.getByText("No differences in the compared fields",{exact:true}).first().waitFor();
+    await context.close();
+  }
   // A valid engine with one extra empty custom section must also be refused.
   // Exercise the retry on the same tab to catch a cached rejected promise.
   {

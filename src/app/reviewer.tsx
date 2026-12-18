@@ -130,7 +130,7 @@ function Results({report}:{report:Report}) {
   </article>;
 }
 
-export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>}) {
+export default function Reviewer({demo:trigger,ready}:{demo:Ref<(key: Scenario)=>void>;ready:boolean}) {
   const [data,setData] = useState(empty);
   const [note,setNote] = useState("");
   const [confirm,setConfirm] = useState<{sample: Scenario|"original"|"incident"|"pair"} | {mode: Mode}>();
@@ -263,14 +263,14 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
         onChange={e=>text(side,e.target.value)} placeholder={list?"Paste payment list JSON":"Paste Safe Transaction Service JSON"}/>
     </div>;
   }
-  return <div className="work">
+  return <fieldset className="work" disabled={!ready} aria-label="Transaction review" aria-busy={!ready}>
     <div className="tabline"><div className="modes">{(Object.keys(modes) as Mode[]).map(mode=>
       <button key={mode} aria-pressed={mode===data.mode} onClick={()=>changeMode(mode)}>{modes[mode]}</button>)}</div>
       <button className="clear" onClick={()=>replace({...empty,mode:data.mode})}>Clear</button></div>
     <div className="inner">
       <p>{data.mode==="list" ? "Safe v1.3.0+ · 1–32 ERC-20 transfers · Zero gas and refund fields. Use a list from a separate source." :
         "Use one Safe Transaction Service record per file. Confirm the chain and domain independently."}</p>
-      <div className="samples"><span>Examples</span>
+      <div className="samples"><span>{ready ? "Examples" : "Waiting for JavaScript…"}</span>
         <button onClick={()=>example("recipient")}>Changed recipient</button>
         <button onClick={()=>example("original")}>Original batch</button>
         <button onClick={()=>example("pair")}>Two versions</button>
@@ -314,5 +314,5 @@ export default function Reviewer({demo:trigger}:{demo:Ref<(key: Scenario)=>void>
         <small>Use public test data only. Never enter keys or recovery phrases.</small></div>
       <div aria-live="polite">{report && <Results key={report.id} report={report.value}/>}</div>
     </div>
-  </div>;
+  </fieldset>;
 }
