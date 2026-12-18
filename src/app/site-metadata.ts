@@ -11,7 +11,7 @@ const image = {
   alt: product + " — One digit can change who gets paid. Compare a Safe proposal with a payment list.",
 };
 
-export function pageMetadata(path: "" | "privacy/", title: string, description: string): Metadata {
+export function pageMetadata(path: "" | "privacy/" | "demo/", title: string, description: string): Metadata {
   const url = new URL(path, site).href;
   return {
     title, description,

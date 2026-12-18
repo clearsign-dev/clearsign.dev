@@ -6,7 +6,7 @@ Describe the change and its purpose.
 
 Record lint, type-check and build results. For visible changes, check desktop,
 mobile and reduced-motion layouts. Check links and public claims against the
-main ClearSign repository.
+[Taldoko repository](https://github.com/clearsign-dev/taldoko).
 
 ## Remaining Work
 

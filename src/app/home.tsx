@@ -91,6 +91,11 @@ function Example({load,ready}:{load:LoadExample;ready:boolean}) {
             <button key={key} type="button" disabled={!ready} aria-pressed={key===selected}
               onClick={() => setSelected(key)}>{scenarios[key].name}</button>)}
         </div>
+        <Link href="/demo/" prefetch={false} className="demo-link">
+          <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M5 2.8v14.4L17 10z"/>
+          </svg>Watch the demo
+        </Link>
       </div>
       <div className="annotation" aria-live="polite">
         <div className="paper-header"><span>Payment 01 / 04</span><span>Test copy</span></div>
@@ -201,6 +206,7 @@ export default function Home() {
           <a className="button primary" href={pilot}>Pilot interest on GitHub <Arrow out/></a>
         </div>
         <div className="resources">
+          <Link href="/demo/" prefetch={false}>Watch the demo <Arrow/></Link>
           <a href={docs+"17-payment-review.md"}>Payment examples <Arrow out/></a>
           <a href={docs+"16-embedding.md"}>Embedding guide <Arrow out/></a>
           <a href={docs+"10-what-is-supported.md"}>Supported formats <Arrow out/></a>

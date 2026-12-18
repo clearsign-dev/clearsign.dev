@@ -69,6 +69,11 @@ jobs:
           set -euo pipefail
           test -f out/index.html
           test -f out/privacy/index.html
+          test -f out/demo/index.html
+          for file in Wide.jpg Phone.jpg Taldoko-Wide-Captioned.mp4 Taldoko-Phone-Captioned.mp4 Taldoko.vtt; do
+            test -s "out/videos/$file"
+            cmp "public/videos/$file" "out/videos/$file"
+          done
           test -f out/404.html
           cmp node_modules/geist/LICENSE.txt out/geist-LICENSE.txt
           cmp public/reviewer.wasm out/reviewer.wasm

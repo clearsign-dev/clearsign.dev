@@ -1,14 +1,16 @@
 # Taldoko website
 
-[Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/clearsign) · [Downloads](https://github.com/clearsign-dev/clearsign/releases) · [Security reports](SECURITY.md)
+[Open the site](https://clearsign-dev.github.io/clearsign.dev/) · [Review engine](https://github.com/clearsign-dev/taldoko) · [Downloads](https://github.com/clearsign-dev/taldoko/releases) · [Security reports](SECURITY.md)
 
 **Check who gets paid before you approve a crypto payment.** Taldoko compares the payments your team planned with the instructions in a shared Safe wallet. It highlights a different recipient, amount or token. It cannot move money.
 
 [Try the public example](https://clearsign-dev.github.io/clearsign.dev/#review). Choose **Changed recipient**. In the first payment, the address on the list ends in 6 and the proposed address ends in 7. Choose **Original batch** to see all four rows match. **BLIND** still means stop. The instructions alone cannot tell you what the contract will do.
 
-The comparison runs in your browser using Rust compiled to WebAssembly. You can also compare two records or inspect one. No account, wallet connection or signature is required. The project previously used the name ClearSign. Its existing addresses and versioned downloads keep the original spelling.
+The comparison runs in your browser using Rust compiled to WebAssembly. You can also compare two records or inspect one. No account, wallet connection or signature is required. The project previously used the name ClearSign. The GitHub Pages address and historical downloads keep their original spelling.
 
 **Developer preview.** Use public test data. The host, browser and computer can alter the result. A match says which fields agree. The reviewer cannot authenticate a payment list, verify deployed code or predict execution. The desktop downloads have a separate release schedule and are unsigned evaluation builds.
+
+[Watch the 33.5-second example](https://clearsign-dev.github.io/clearsign.dev/demo/) with English captions or read the transcript. The video is served from this site. The reviewer does not load it.
 
 ## Saved reports
 
@@ -26,7 +28,7 @@ node scripts/engine.mjs
 npm run dev
 ```
 
-The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/66bd651dcf457c8b51c3c149a52207d9c86a3db1), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
+The engine script fetches [the pinned source](https://github.com/clearsign-dev/taldoko/tree/afc1e928115212e3cd385e93cfd0b77b25d3a211), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
 
 ## Check which reviewer you have
 
@@ -55,10 +57,10 @@ From a second terminal, run `node scripts/browser-check.mjs` and `node scripts/l
 ## Example data
 
 - [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. Try the recipient, amount or token example. Each changes one field in a copy of the proposal and removes its old hash. The original record remains unchanged. No endorsement is implied.
-- [Bybit](https://github.com/clearsign-dev/clearsign/tree/66bd651dcf457c8b51c3c149a52207d9c86a3db1/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
-- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/66bd651dcf457c8b51c3c149a52207d9c86a3db1/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
-- [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The earlier site brief and research are historical design records.
+- [Bybit](https://github.com/clearsign-dev/taldoko/tree/afc1e928115212e3cd385e93cfd0b77b25d3a211/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
+- [Payment comparison scope](https://github.com/clearsign-dev/taldoko/blob/afc1e928115212e3cd385e93cfd0b77b25d3a211/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
+- [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The [design archive](docs/research/README.md) preserves the earlier site brief and research.
 
-Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.
+Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/taldoko/security/advisories/new). Never include keys, recovery phrases or confidential payment records.
 
 The source is licensed under MIT OR Apache-2.0. The site serves Geist Sans and Geist Mono locally under the [SIL Open Font License](public/geist-LICENSE.txt).
