@@ -46,7 +46,7 @@ try {
   await page.keyboard.press(nextControl);
   await checkFocus(button("Open menu"),"Open menu");
   await button("Open menu").press("Enter");
-  assert.ok(await page.getByRole("link",{name:"How it works"}).isVisible());
+  assert.ok(await page.getByRole("navigation").getByRole("link",{name:"How it works"}).isVisible());
   await page.waitForFunction(()=>document.activeElement?.textContent==="How it works");
   await page.keyboard.press("Escape");
   assert.ok(await page.getByRole("button",{name:"Open menu"}).evaluate(e=>e===document.activeElement));

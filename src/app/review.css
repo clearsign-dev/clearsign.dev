@@ -32,6 +32,10 @@ small {font-size:14px}
 .error,.report .caution,.delta b,.flags strong {color:#ffc28b}
 .report p {margin:9px 0 16px}
 .report h3 {font-size:27px}
+.report .guidance {color:var(--text);max-width:52em}
+.example-source {margin-block:14px}
+.example-source p {font-size:14px;margin-bottom:2px}
+.example-source .text {min-height:44px;text-align:left}
 .delta {padding:18px;margin:15px 0;background:#15171b;border:1px solid #39342f;border-radius:8px}
 .row {display:grid;grid-template-columns:145px minmax(0,1fr);gap:9px;margin-top:12px}
 .row>span,.digest,.flags code {color:var(--soft)}

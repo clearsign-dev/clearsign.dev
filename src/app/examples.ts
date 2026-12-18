@@ -13,7 +13,7 @@ export const scenarios = {
     display: "0x" + edit(recipient),
     before: recipient,
     after: edit(recipient),
-    reason: "The last digit changed. The same amount would go to a different address if the token honours the call.",
+    reason: "The address ends in " + first.recipient.at(-1) + " on the list and " + edit(recipient).at(-1) + " in the proposal. That points to a different recipient. Stop and check the full address.",
     note: "Changed the last digit of the first recipient.",
   },
   amount: {
@@ -22,7 +22,7 @@ export const scenarios = {
     display: (BigInt(first.amount) + BigInt(1)).toString(),
     before: amount,
     after: (BigInt(first.amount) + BigInt(1)).toString(16).padStart(64, "0"),
-    reason: "The proposed transfer requests one extra unit. The comparison uses raw integers, without assuming token decimals.",
+    reason: "The proposal asks for one extra unit. These are the whole numbers in the payment instructions, before any decimal conversion.",
     note: "Increased the first amount by one raw unit.",
   },
   token: {
@@ -31,7 +31,7 @@ export const scenarios = {
     display: "0x" + edit(first.token.slice(2)),
     before: first.token.slice(2),
     after: edit(first.token.slice(2)),
-    reason: "The first call targets a different contract. A familiar transfer function cannot establish which asset will move.",
+    reason: "The address of the token changed. A different contract can handle this payment, even when the amount and recipient match.",
     note: "Changed the last digit of the first token address.",
   },
 };
