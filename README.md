@@ -22,11 +22,11 @@ node scripts/engine.mjs
 npm run dev
 ```
 
-The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/79be71511ce11d0d39110c663c707e0b7cd84faf), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
+The engine script fetches [the pinned source](https://github.com/clearsign-dev/clearsign/tree/ecae60265a73c8960e267453952db233ab77ba7d), checks the commit, uses the Rust toolchain and Cargo lockfile in that checkout and checks the WebAssembly exports. The generated module is ignored by Git. For local development use `node scripts/engine.mjs --local /path/to/clearsign`. Only the pinned path is used in CI. Run the engine build before starting Next.js. Rebuild the site whenever you replace the engine.
 
 ## Check which reviewer you have
 
-The build [remaps compiler paths](https://doc.rust-lang.org/rustc/remap-source-paths.html), removes symbols, rejects local path remnants and checks the memory and five functions used by the app. The module cannot request host imports. Each build writes a SHA-256 digest to `public/reviewer-sha256.txt`. Run `node --test scripts/wasm-build.test.mjs` after building it. After export, run `(cd out && shasum -a 256 -c reviewer-sha256.txt)`.
+The build [remaps compiler paths](https://doc.rust-lang.org/rustc/remap-source-paths.html), removes symbols, rejects local path remnants and checks the memory and five functions used by the app. The module cannot request host imports. Each build writes a SHA-256 digest to `public/reviewer-sha256.txt`. Run `node --test scripts/wasm-build.test.mjs scripts/review-adapter.test.mjs` after building it. The adapter tests use the compiled module and bundled examples to check domain selection, chain IDs and payment list handling. After export, run `(cd out && shasum -a 256 -c reviewer-sha256.txt)`.
 
 Both GitHub workflows check the module before and after export against the [recorded Ubuntu 24.04 x86-64 checksum](scripts/reviewer-ubuntu-24.04.sha256). This covers the pinned Rust reviewer on that compiler host. To change the pin, review the engine source and rebuild twice on clean hosts with the same toolchain and architecture. Investigate any difference. Include the revised checksum with the reviewed change. CI never updates the pin.
 
@@ -51,8 +51,8 @@ From a second terminal, run `node scripts/browser-check.mjs` and `node scripts/l
 ## Example data
 
 - [Safe nonce 250](https://discuss.ens.domains/t/metagov-transaction-transparency-term-7-index/22401/6) supplies a four-payment public example. The list is reconstructed from the transaction. Try the recipient, amount or token example. Each changes one field in a copy of the proposal and removes its old hash. The original record remains unchanged. No endorsement is implied.
-- [Bybit](https://github.com/clearsign-dev/clearsign/tree/79be71511ce11d0d39110c663c707e0b7cd84faf/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
-- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/79be71511ce11d0d39110c663c707e0b7cd84faf/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
+- [Bybit](https://github.com/clearsign-dev/clearsign/tree/ecae60265a73c8960e267453952db233ab77ba7d/signing-core/crates/clearsign-cli/tests/fixtures) uses only the transaction fields and hash of the historical Safe service record.
+- [Payment comparison scope](https://github.com/clearsign-dev/clearsign/blob/ecae60265a73c8960e267453952db233ab77ba7d/docs/17-payment-review.md) describes input limits, domain assumptions and refusals.
 - [Visual assets and provenance](docs/visual-assets.md) describes the site artwork. The earlier site brief and research are historical design records.
 
 Use GitHub issues for ordinary problems. Send sensitive findings through the [private advisory form](https://github.com/clearsign-dev/clearsign/security/advisories/new). Never include keys, recovery phrases or confidential payment records.

@@ -31,7 +31,7 @@ jobs:
       - name: Build and verify the Rust reviewer
         run: |
           node scripts/engine.mjs
-          node --test scripts/wasm-build.test.mjs
+          node --test scripts/wasm-build.test.mjs scripts/review-adapter.test.mjs
           (cd public && sha256sum --check ../scripts/reviewer-ubuntu-24.04.sha256)
       - name: Build
         env:
