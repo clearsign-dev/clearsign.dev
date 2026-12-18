@@ -54,7 +54,9 @@ function PaymentLink({field,count}:{field:string;count:number}) {
     if (!(rows instanceof HTMLDetailsElement) || !row) return;
     rows.open = true;
     row.focus({preventScroll:true});
-    row.scrollIntoView({block:"center"});
+    // Center short rows, but keep the payment number visible at high zoom.
+    const fits = row.getBoundingClientRect().height + 24 <= window.innerHeight;
+    row.scrollIntoView({block:fits ? "center" : "start"});
   }}>Show proposed payment {match[1]} ↓</button>;
 }
 
@@ -143,10 +145,10 @@ function Results({report,exampleNote,showOriginal}:{report:Report;exampleNote:st
     <RecordDetails data={candidate} label="Proposed transaction"/>
     {reference && <RecordDetails data={reference} label="Reference transaction"/>}
     <div className="verification" ref={check}>
-      <label>Compare the proposed hash with an independent display
-        <input type="text" spellCheck={false} value={hash} autoComplete="off" autoCorrect="off" autoCapitalize="none"
-          aria-describedby="hash-status" placeholder="0x followed by 64 hex digits" onChange={e=>setHash(e.target.value)}/>
-      </label>
+      <label htmlFor="display-hash">Compare the proposed hash with an independent display</label>
+      <p id="hash-format">Enter 0x followed by 64 hex digits.</p>
+      <input id="display-hash" type="text" spellCheck={false} value={hash} autoComplete="off" autoCorrect="off" autoCapitalize="none"
+        aria-describedby="hash-format hash-status" onChange={e=>setHash(e.target.value)}/>
       <p role="status" id="hash-status" className={hash ? "caution" : ""}>{comparisonMessage[comparison]}</p>
     </div>
     <p className="export-note">The report includes this comparison result. It omits the text you enter above.</p>
