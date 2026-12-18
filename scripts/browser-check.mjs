@@ -181,6 +181,7 @@ try {
     assert.equal(await page.locator(".bar .logo").innerText(),"Taldoko");
     await page.getByText("New to shared wallets?",{exact:true}).click();
     await has("A crypto wallet that a team can share.");
+    await has("We built a payment list from a public proposal, then changed one address in a copy.");
     await has("Taldoko can review a proposal, but it cannot sign");
     await has("The reviewer cannot fully explain");
     await overflow();
