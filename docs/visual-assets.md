@@ -29,3 +29,11 @@ Different Blender, hardware and encoder versions can produce different pixels. T
 ## Type
 
 The static export includes Geist Sans and Geist Mono. Keep the [font notice](../public/geist-LICENSE.txt) with the fonts when copying the site. The build checks the exported notice against the installed `geist` package.
+
+## Walkthrough
+
+[Would you sign?](../src/app/demo/page.tsx) is a 33.5-second demonstration of the web reviewer. The list came from ENS MetaGov proposal 250. In the test copy, only the first recipient changes and the original hash is omitted. The batch stays on screen long enough to compare both addresses. The match at the end still carries a BLIND warning.
+
+The [landscape](../public/videos/Taldoko-Wide-Captioned.mp4) and [portrait](../public/videos/Taldoko-Phone-Captioned.mp4) exports use the same English narration, generated locally with the Kokoro `af_heart` voice, and an original score. Both have open captions. The page also provides a [caption track](../public/videos/Taldoko.vtt), transcript, download links and an ordinary link to the video when scripting is disabled.
+
+The demo player fetches one cut on request. Resizing during playback keeps that file and the current position. The build checks byte equality with the checked-in media. Browser tests cover keyboard playback, missing media, transcript access and the absence of video requests before playback.

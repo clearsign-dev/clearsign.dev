@@ -95,6 +95,8 @@ nav a:is(:hover,:focus-visible)::after {transform:scaleX(1)}
 .switch button {font-weight:540;font-size:14px;padding:0 19px;height:42px;border-radius:4px;color:#324453}
 .switch button:is(:hover,:focus-visible) {background:#fff}
 .switch button[aria-pressed=true] {background:#101c25;color:#fff}
+.demo-link {display:inline-flex;align-items:center;min-height:44px;gap:8px;color:var(--blue);font-size:15px;font-weight:550;margin-top:14px}
+.demo-link:hover {color:#111;text-decoration:underline;text-underline-offset:4px}
 .annotation {position:relative;min-width:0;border-block:1px solid #9daab1}
 .paper-header {justify-content:space-between;padding:17px 0;border-bottom:1px solid var(--line);color:#455768}
 .values {padding:25px 0 0;display:grid;gap:16px}

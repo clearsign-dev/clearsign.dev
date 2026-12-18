@@ -4,8 +4,8 @@ import { buildPaths, checkModule } from "./wasm-build.mjs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const repository = "https://github.com/clearsign-dev/clearsign.git";
-const commit = "66bd651dcf457c8b51c3c149a52207d9c86a3db1";
+const repository = "https://github.com/clearsign-dev/taldoko.git";
+const commit = "afc1e928115212e3cd385e93cfd0b77b25d3a211";
 const target = "wasm32-unknown-unknown";
 
 function fetchEngine(cwd) {

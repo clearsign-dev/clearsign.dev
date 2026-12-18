@@ -15,9 +15,13 @@ try {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     const site = (process.env.SITE_URL || "https://clearsign-dev.github.io/clearsign.dev").replace(/\/+$/, "") + "/";
-    for (const route of ["", "privacy/"]) {
+    for (const route of ["", "privacy/", "demo/"]) {
       await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
       const expected = new URL(route,site).href;
+      if (route === "demo/") {
+        assert.match(await page.getByRole("link",{name:/Open Would you sign/}).getAttribute("href"),/Taldoko-Wide-Captioned\.mp4$/);
+        assert.equal(await page.getByRole("button",{name:/Play Would you sign/}).count(),0);
+      }
       assert.match(await page.title(),/\bTaldoko\b/);
       assert.equal(await page.locator('meta[property="og:site_name"]').getAttribute("content"), "Taldoko");
       assert.doesNotMatch(await page.locator("body").innerText(), /ClearSign/i);
@@ -27,6 +31,58 @@ try {
       assert.equal(await page.locator('meta[name="referrer"]').getAttribute("content"), "no-referrer");
       assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), site + "images/share.png");
     }
+    await context.close();
+  }
+  // The demo waits for a gesture. Phone and desktop visitors should each
+  // receive one film, even if the phone rotates during playback.
+  for (const [width,height,cut,w,h] of [[390,844,"Phone",1044,1856],[1440,900,"Wide",1920,1080]]) {
+    const context = await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});
+    const page = await context.newPage();
+    page.setDefaultTimeout(18000);
+    const errors = [], requests = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("request", request => requests.push([request.url(),request.method()]));
+    const movies = () => [...new Set(requests.map(([url])=>url).filter(url=>url.endsWith(".mp4")))];
+    const demo = new URL("demo/",base);
+    await page.goto(demo.href);
+    const play = page.getByRole("button",{name:/Play Would you sign/});
+    await play.focus();
+    assert.deepEqual(movies(),[]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+    await page.keyboard.press("Enter");
+    const video = page.locator("video");
+    await page.waitForFunction(()=>document.querySelector("video")?.currentTime > .6);
+    const state = await video.evaluate(v => {
+      return [v.videoWidth,v.videoHeight,v.duration,v.currentTime,v.muted,v.controls,v.hasAttribute("playsinline"),!!v.error];
+    });
+    const [actualW,actualH,length,time,...flags] = state;
+    assert.deepEqual([actualW,actualH],[w,h]);
+    assert.ok(Math.abs(length-33.5)<.05);
+    assert.deepEqual(flags,[false,true,true,false]);
+    await page.setViewportSize({width:height,height:width});
+    const afterRotation = await video.evaluate(v=>v.currentTime);
+    assert.ok(afterRotation >= time-.05, "time before rotation "+time+" after "+afterRotation);
+    await page.waitForFunction(t=>document.querySelector("video")?.currentTime > t+.25,afterRotation);
+    await video.evaluate(v=>v.pause());
+    await page.getByText("Read the transcript",{exact:true}).click();
+    assert.ok(await page.getByText(/Six became seven/).isVisible());
+    assert.equal(await page.locator('a[download][href$=".mp4"]').count(),2);
+    assert.deepEqual(movies(),[new URL("videos/Taldoko-"+cut+"-Captioned.mp4",base).href]);
+    assert.deepEqual(requests.filter(([url,method])=>method!=="GET" || new URL(url).origin!==demo.origin || url.includes(".wasm")),[]);
+    assert.deepEqual(errors,[]);
+    console.log(engine,cut,"demo passed",w,h,length);
+    await context.close();
+  }
+  {
+    const context = await browser.newContext({reducedMotion:"reduce"});
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    await page.route("**/*.mp4",route=>route.abort());
+    await page.goto(new URL("demo/",base).href);
+    await page.getByRole("button",{name:/Play Would you sign/}).click();
+    await page.getByText(/The film could not play here/).waitFor();
+    await page.getByText("Read the transcript",{exact:true}).click();
+    assert.ok(await page.getByText(/No wallet needed/).isVisible());
     await context.close();
   }
   // Static HTML can receive clicks long before the reviewer loads. A file
