@@ -15,7 +15,7 @@ export type Report = {
   reference?: Review;
   changes?: {field:string;before:string;after:string}[];
   payments?: {token:string;recipient:string;amount:string}[];
-  chainId?: number;
+  chainId?: string;
 };
 export type Input = { mode: Mode; left: string; right: string; chain: string; version: string };
 
@@ -51,10 +51,15 @@ async function load() {
   return modulePromise;
 }
 
+function validChain(value:unknown): value is string {
+  return typeof value === "string" && /^[1-9][0-9]{0,19}$/.test(value)
+    && BigInt(value) <= BigInt("18446744073709551615");
+}
+
 export async function review({mode,left,right,chain,version}:Input):Promise<Report> {
   if (mode !== "single" && mode !== "pair" && mode !== "list") throw Error("Choose a supported review mode.");
   if (!right.trim() || (mode !== "single" && !left.trim())) throw Error("Add the required JSON files or paste their contents.");
-  if (mode !== "list" && (typeof chain !== "string" || !/^[1-9][0-9]{0,19}$/.test(chain) || BigInt(chain) > BigInt("18446744073709551615"))) {
+  if (mode !== "list" && !validChain(chain)) {
     throw Error("Enter a positive chain ID within the 64-bit range.");
   }
   const id = mode === "list" ? BigInt(0) : BigInt(chain);
@@ -88,7 +93,13 @@ export async function review({mode,left,right,chain,version}:Input):Promise<Repo
     const len = new DataView(engine.memory.buffer,ptr,4).getUint32(0,true);
     buffers.push([ptr,len+4]);
     const data = new Uint8Array(engine.memory.buffer,ptr+4,len);
-    const result = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(data));
+    const reply = new TextDecoder("utf-8",{fatal:true}).decode(data);
+    // Rust emits a u64 at the start of its compact PaymentReport. Quote only
+    // this field in the verified engine's reply before JSON.parse can round it.
+    // A changed layout that leaves a number behind fails validChain below.
+    const result = JSON.parse(mode === "list"
+      ? reply.replace(/^(\{"apiVersion":1,"ok":true,"chainId":)([0-9]{1,20})(?=,)/, '$1"$2"')
+      : reply);
     if (result?.apiVersion !== 1 || result.ok !== true) throw Error(result?.message || "Review refused.");
     const report:Report = mode === "single" ? {candidate:result} : result;
     const valid = (r?:Review) => r?.apiVersion === 1 && r.ok === true && /^0x[0-9a-f]{64}$/.test(r.hash)
@@ -96,8 +107,8 @@ export async function review({mode,left,right,chain,version}:Input):Promise<Repo
     if (!valid(report.candidate) || (mode === "pair" && !valid(report.reference))
       || (mode !== "single" && !Array.isArray(report.changes))
       || (mode === "list" && !report.payments?.length)) throw Error("Incomplete review. Stop here.");
-    if (mode === "list" && !Number.isSafeInteger(report.chainId)) {
-      throw Error("This chain ID exceeds the browser’s exact display range. Use the Rust command line.");
+    if (mode === "list" && !validChain(report.chainId)) {
+      throw Error("The chain ID could not be read exactly. Stop here.");
     }
     return report;
   } finally {

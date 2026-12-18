@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { directTransfer } from "./direct-transfer.mjs";
 import { base, review } from "../src/app/engine.ts";
 
 const file = path => readFileSync(new URL("../" + path, import.meta.url));
@@ -64,10 +65,28 @@ test("retry a stale module, then use only the pinned bytes for each supported mo
   assert.deepEqual(pair.changes,[]);
   // The list owns the chain selection. Hidden fields must not influence it.
   const report = await review({...input,mode:"list", left:list, version:"unused",chain:"unused"});
-  assert.equal(report.chainId,1);
+  assert.equal(report.chainId,"1");
   assert.equal(report.payments.length,4);
   assert.deepEqual(report.changes,[]);
   assert.equal(report.candidate.severity,"blind");
+  // Compare against single-record review with the same chain supplied as text.
+  // The two adjacent values above MAX_SAFE_INTEGER must remain distinct.
+  const hashes=new Set();
+  for (const chain of ["9007199254740991","9007199254740992","9007199254740993","18446744073709551615"]) {
+    const transfer=directTransfer(list,safe,chain);
+    const payment=await review({...input,...transfer});
+    const single=await review({...input,chain,right:transfer.right,version:"3"});
+    assert.equal(payment.chainId,chain);
+    assert.equal(payment.candidate.hash,single.candidate.hash);
+    assert.equal(payment.candidate.hashConfirmed,false);
+    assert.equal(payment.candidate.severity,"blind");
+    assert.deepEqual(payment.changes,[]);
+    hashes.add(payment.candidate.hash);
+  }
+  assert.equal(hashes.size,4);
+  for (const chain of ["0",outside,'"1"']) {
+    await assert.rejects(review({...input,...directTransfer(list,safe,chain)}), /chain ID|payment list/);
+  }
   const noClaim = JSON.parse(safe);
   delete noClaim.safeTxHash;
   const right = JSON.stringify(noClaim);

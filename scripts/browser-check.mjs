@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright-core";
+import { directTransfer } from "./direct-transfer.mjs";
 
 const base = process.argv[2] || "http://127.0.0.1:3187/clearsign.dev/";
 const engine = process.env.TEST_BROWSER || "chromium";
@@ -198,7 +199,7 @@ try {
     assert.equal(await page.evaluate(()=>document.activeElement?.id),"differences");
     await page.locator("#payment-rows summary").click();
     await overflow();
-    if (process.env.PREVIEW_DIR && width===1440) await page.locator("#review").screenshot({path:process.env.PREVIEW_DIR+"/clearsign-review.png"});
+    if (process.env.PREVIEW_DIR && width===1440) await page.locator("#review").screenshot({path:process.env.PREVIEW_DIR+"/taldoko-review.png"});
     assert.ok(requests.every(([url,method])=>url.startsWith(base)&&method==="GET"), "Only same-site static resources should be requested");
     const count=requests.length;
     await context.setOffline(true);
@@ -265,6 +266,24 @@ try {
       await shown(".error");
       assert.equal(await page.locator(".report").count(),0);
     };
+    assert.equal(original.chainId,"1");
+    const transfer=directTransfer(list,proposal,"18446744073709551615");
+    await page.locator("#left").fill(transfer.left);
+    await page.locator("#right").fill(transfer.right);
+    await compare.click();
+    await has("Chain 18446744073709551615");
+    const exact=await save("not_entered");
+    assert.equal(exact.chainId,"18446744073709551615");
+    assert.equal(exact.candidate.hash,"0x1826af4dacd15e977977e4339bd15f20cc2a58e4f8ad32b1ab35da83f17d0722");
+    assert.equal(exact.candidate.hashConfirmed,false);
+    await overflow();
+    await page.locator("#left").fill(directTransfer(list,proposal,"18446744073709551616").left);
+    await compare.click();
+    await focusedError();
+    await page.locator("#left").fill(list);
+    await page.locator("#right").fill(proposal);
+    await compare.click();
+    await has(original.candidate.hash);
     await upload("Open Payment list",Buffer.alloc(32769,32));
     await has("List exceeds 32 KiB.");
     await focusedError();
