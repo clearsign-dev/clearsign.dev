@@ -269,6 +269,23 @@ footer .logo {margin-right:auto;color:white}
   .paper-header {letter-spacing:.035em;font-size:10px}
   h2 {font-size:34px}
 }
+/* High zoom and split views leave less room than a phone in portrait. */
+@media(max-width:279px) {
+  :root {--gutter:12px}
+  .bar {height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;padding-block:6px 10px;gap:4px}
+  .bar .logo {min-height:42px}
+  .bar .tools,.bar>.button {grid-column:1/-1;margin:0}
+  .bar .button {width:100%;font-size:13px}
+  .menu-toggle {grid-area:1/2;margin:0}
+  nav[data-open=true] {max-height:calc(100dvh - 106px)}
+  h1 {font-size:13.4vw}
+  h2 {font-size:min(34px,14.5vw)}
+  .reading h1 {font-size:20vw}
+  .exhibit {grid-template-columns:minmax(0,1fr)}
+  .switch {display:grid;width:100%}
+  .metrics div>strong {font-size:min(48px,21vw)}
+  .actions .button,.work .button {max-width:100%;height:auto;min-height:44px;white-space:normal;padding:9px}
+}
 @media(prefers-reduced-motion:no-preference) {
   .intro>* {animation:enter .64s var(--ease) backwards}
   .intro h1 {animation-delay:.055s}

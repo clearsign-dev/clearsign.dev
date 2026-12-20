@@ -17,8 +17,12 @@ try {
     const page = await context.newPage();
     const site = (process.env.SITE_URL || "https://clearsign-dev.github.io/clearsign.dev").replace(/\/+$/, "") + "/";
     for (const route of ["", "privacy/", "demo/"]) {
-      await page.goto(new URL(route, base).href, {waitUntil: "domcontentloaded"});
+      await page.setViewportSize({width:192,height:320});
+      await page.goto(new URL(route, base).href, {waitUntil: "load"});
       const expected = new URL(route,site).href;
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),
+        "Sideways scrolling on the narrow static page at "+expected);
+      await page.setViewportSize({width:1280,height:720});
       if (route === "") {
         const repo = "https://github.com/clearsign-dev/taldoko";
         assert.match(await page.locator(".intro").innerText(), /Use public examples only\./);

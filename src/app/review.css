@@ -98,3 +98,15 @@ details h4 {margin-top:20px}
   .field>div {flex-wrap:wrap;gap:0 8px}
   .delta {padding:14px}
 }
+@media(max-width:279px) {
+  /* The invisible native picker can extend beyond its visible label in WebKit. */
+  .file {overflow:clip}
+  .settings select {font-family:var(--font-geist-sans),Arial,sans-serif;padding-inline:5px}
+  .modes {grid-template-columns:minmax(0,1fr);gap:0}
+  .modes button {min-height:44px;padding-block:10px}
+  .inner,.tabline {padding-inline:10px}
+}
+@media(max-width:219px) {
+  .work {margin-inline:-8px}
+  .settings select {padding-inline:3px}
+}
