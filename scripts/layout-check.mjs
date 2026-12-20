@@ -10,7 +10,7 @@ const browser = engine === "webkit" ? await webkit.launch() :
       ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" : "/usr/bin/google-chrome"),
   });
 const sizes = [
-  [280,653],[320,568],[360,800],[375,667],[380,720],[390,844],[412,915],[430,932],[450,800],
+  [192,256],[240,320],[279,540],[280,653],[320,568],[360,800],[375,667],[380,720],[390,844],[412,915],[430,932],[450,800],
   [568,320],[640,360],[710,820],[711,820],[768,1024],[844,390],
   [910,768],[911,720],[1024,768],[1080,780],[1160,760],[1280,720],
   [1440,900],[1536,864],[1839,1040],[1840,1040],[1920,1080],[2560,1440],[3840,2160],
@@ -50,6 +50,16 @@ try {
   await page.waitForFunction(()=>document.activeElement?.textContent==="How it works");
   await page.keyboard.press("Escape");
   assert.ok(await page.getByRole("button",{name:"Open menu"}).evaluate(e=>e===document.activeElement));
+  await page.setViewportSize({width:192,height:256});
+  await button("Open menu").click();
+  const nav=page.getByRole("navigation");
+  await nav.getByRole("link",{name:"How it works"}).waitFor();
+  assert.ok(await nav.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1 &&
+    el.scrollWidth<=el.clientWidth+1),"Expanded menu fits at high zoom");
+  await nav.getByRole("link").last().scrollIntoViewIfNeeded();
+  await page.keyboard.press("Escape");
+  await checkFocus(button("Open menu"),"Open menu");
+  await page.setViewportSize({width:390,height:844});
   // Exercise the prompt with the keyboard without implicitly focusing its buttons.
   await page.locator("#left").fill("{}");
   await page.locator("#right").fill("{}");
@@ -73,7 +83,7 @@ try {
 
   // A native select can crop its text without producing page overflow.
   // Include the longest option, the arrow and the control's own padding.
-  for (const width of [280,320,390,414,730,731]) {
+  for (const width of [192,240,279,280,320,390,414,730,731]) {
     await page.setViewportSize({width,height:568});
     assert.ok(await page.locator(".settings select").evaluate(select=>{
       const style=getComputedStyle(select);
@@ -187,7 +197,11 @@ try {
       if(heading.height/lineHeight > 3.1) checks.push("headline reflow");
       const logo=rect("header .logo");
       const tools=rect(".tools"), menu=rect(".menu-toggle");
-      if (logo.right > tools.left+1 || (menu.width && tools.right>menu.left+1)) {
+      if (innerWidth < 280) {
+        if (logo.right > menu.left+1 || menu.width<40 || tools.top<Math.max(logo.bottom,menu.bottom)-1) {
+          checks.push("navigation overlaps the second row");
+        }
+      } else if (logo.right > tools.left+1 || (menu.width && tools.right>menu.left+1)) {
         checks.push("navigation overlap or wrong order");
       }
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches || document.getAnimations().length) checks.push("unexpected motion");
@@ -195,7 +209,7 @@ try {
       return checks;
     });
     if(issues.length) fail(width+" "+issues.join(", "));
-    if ([280,320,390,711,911,1440,1920,3840].includes(width)) {
+    if ([192,240,280,320,390,711,911,1440,1920,3840].includes(width)) {
       await page.locator(".optic img").evaluate(i=>i.decode());
       await photo(page,width);
     }
